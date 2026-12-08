@@ -117,6 +117,15 @@ export function SettingsPage() {
           <Row label={t('settings.dailyReviews')} htmlFor="reviews">
             <Input id="reviews" type="number" min={0} max={1000} defaultValue={s.dailyReviewCards} onBlur={(e) => set({ dailyReviewCards: Number(e.target.value) })} />
           </Row>
+          <Row label={t('settings.desiredRetention')} hint={t('settings.desiredRetentionHint')} htmlFor="retention">
+            <NativeSelect id="retention" value={String(Math.round((s.desiredRetention ?? 0.9) * 100))} onChange={(e) => set({ desiredRetention: Number(e.target.value) / 100 })}>
+              {[80, 85, 90, 93, 95, 97].map((v) => (
+                <option key={v} value={v}>
+                  {v}%
+                </option>
+              ))}
+            </NativeSelect>
+          </Row>
           <Row label={t('settings.timezone')} htmlFor="tz">
             <Input id="tz" defaultValue={s.timezone} onBlur={(e) => e.target.value && set({ timezone: e.target.value })} />
           </Row>

@@ -28,5 +28,8 @@ export const NAV_ITEMS: NavItem[] = [
   { key: 'settings', to: '/settings', icon: Settings, phase: 1 },
 ];
 
+/** Latest roadmap phase that has shipped; later sections show "coming soon". */
+export const SHIPPED_PHASE = 2;
+
 /** Shown in the mobile bottom bar. */
 export const MOBILE_TABS = ['dashboard', 'vocabulary', 'dictionary', 'flashcards', 'settings'];

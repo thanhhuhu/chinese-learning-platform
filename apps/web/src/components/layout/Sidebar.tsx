@@ -4,7 +4,7 @@ import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useUi } from '@/stores/ui';
 import { Tooltip } from '@/components/ui/misc';
-import { NAV_ITEMS } from './nav';
+import { NAV_ITEMS, SHIPPED_PHASE } from './nav';
 
 export function NavList({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
   const { t } = useTranslation();
@@ -27,7 +27,7 @@ export function NavList({ collapsed, onNavigate }: { collapsed: boolean; onNavig
           >
             <item.icon className="size-[18px] shrink-0" />
             {!collapsed && <span className="flex-1 truncate">{t(`nav.${item.key}`)}</span>}
-            {!collapsed && item.phase > 1 && <span className="size-1.5 rounded-full bg-border" aria-hidden />}
+            {!collapsed && item.phase > SHIPPED_PHASE && <span className="size-1.5 rounded-full bg-border" aria-hidden />}
           </NavLink>
         );
         return <li key={item.key}>{collapsed ? <Tooltip content={t(`nav.${item.key}`)}>{link}</Tooltip> : link}</li>;

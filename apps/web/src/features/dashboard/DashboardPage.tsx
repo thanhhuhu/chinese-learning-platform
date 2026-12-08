@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { BookA, BookMarked, CalendarClock, Clock, Flame, FolderPlus, Plus, Upload } from 'lucide-react';
+import { BookA, BookMarked, CalendarClock, Clock, Flame, FolderPlus, Layers, Plus, Upload } from 'lucide-react';
 import type { LearningStatus } from '@clp/shared';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -90,7 +90,9 @@ export function DashboardPage() {
             ) : (
               <>
                 <StatCard icon={BookMarked} label={t('dashboard.totalWords')} value={dash.data.totalWords} hint={t('dashboard.addedThisWeek', { count: dash.data.addedThisWeek })} />
-                <StatCard icon={CalendarClock} label={t('dashboard.dueToday')} value="—" hint={t('dashboard.dueNote')} tone="muted" />
+                <Link to="/flashcards/review" className="rounded-lg focus-visible:outline-2 focus-visible:outline-ring" aria-label={t('dashboard.reviewNow')}>
+                  <StatCard icon={CalendarClock} label={t('dashboard.dueToday')} value={dash.data.dueToday} hint={t('dashboard.dueNote', { count: dash.data.reviewsToday })} tone={dash.data.dueToday ? 'primary' : 'muted'} />
+                </Link>
                 <StatCard icon={Flame} label={t('dashboard.streak')} value={t('dashboard.days', { count: dash.data.streakDays })} tone="warning" />
                 <StatCard icon={Clock} label={t('dashboard.studyTime')} value={formatDuration(dash.data.studySecondsTotal, lang)} tone="success" />
               </>
@@ -110,6 +112,13 @@ export function DashboardPage() {
                 <CardTitle>{t('dashboard.quickActions')}</CardTitle>
               </CardHeader>
               <CardContent className="grid gap-2">
+                <Button className="justify-start" asChild>
+                  <Link to="/flashcards/review">
+                    <Layers />
+                    {t('dashboard.reviewNow')}
+                    {!!dash.data?.dueToday && <span className="ml-auto rounded-full bg-primary-foreground/20 px-1.5 text-xs tabular-nums">{dash.data.dueToday}</span>}
+                  </Link>
+                </Button>
                 <Button variant="outline" className="justify-start" asChild>
                   <Link to="/dictionary">
                     <BookA />

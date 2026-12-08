@@ -22,10 +22,14 @@ const CollectionDetailPage = named(() => import('@/features/collections/Collecti
 const SettingsPage = named(() => import('@/features/settings/SettingsPage'), 'SettingsPage');
 const OnboardingPage = named(() => import('@/features/settings/OnboardingPage'), 'OnboardingPage');
 const DataSourcesPage = named(() => import('@/pages/DataSourcesPage'), 'DataSourcesPage');
+const DecksPage = named(() => import('@/features/flashcards/DecksPage'), 'DecksPage');
+const DeckDetailPage = named(() => import('@/features/flashcards/DeckDetailPage'), 'DeckDetailPage');
+const ReviewPage = named(() => import('@/features/flashcards/ReviewPage'), 'ReviewPage');
+const StatisticsPage = named(() => import('@/features/statistics/StatisticsPage'), 'StatisticsPage');
 
 const page = (el: React.ReactNode) => <Suspense fallback={<Skeleton className="h-64" />}>{el}</Suspense>;
 import { NotFoundPage } from '@/pages/NotFoundPage';
-import { NAV_ITEMS } from '@/components/layout/nav';
+import { NAV_ITEMS, SHIPPED_PHASE } from '@/components/layout/nav';
 
 function Soon({ navKey }: { navKey: string }) {
   const { t } = useTranslation();
@@ -33,7 +37,7 @@ function Soon({ navKey }: { navKey: string }) {
   return <ComingSoon title={t(`nav.${navKey}`)} phase={item.phase} />;
 }
 
-const later = NAV_ITEMS.filter((i) => i.phase > 1).map((i) => ({ path: `${i.to.slice(1)}/*`, element: <Soon navKey={i.key} /> }));
+const later = NAV_ITEMS.filter((i) => i.phase > SHIPPED_PHASE).map((i) => ({ path: `${i.to.slice(1)}/*`, element: <Soon navKey={i.key} /> }));
 
 const router = createBrowserRouter([
   { path: '/login', element: <RedirectIfSignedIn><LoginPage /></RedirectIfSignedIn> },
@@ -57,6 +61,10 @@ const router = createBrowserRouter([
           { path: 'vocabulary/:id/edit', element: page(<VocabularyFormPage />) },
           { path: 'collections', element: page(<CollectionsPage />) },
           { path: 'collections/:id', element: page(<CollectionDetailPage />) },
+          { path: 'flashcards', element: page(<DecksPage />) },
+          { path: 'flashcards/decks/:id', element: page(<DeckDetailPage />) },
+          { path: 'flashcards/review', element: page(<ReviewPage />) },
+          { path: 'statistics', element: page(<StatisticsPage />) },
           { path: 'settings', element: page(<SettingsPage />) },
           { path: 'about/data-sources', element: page(<DataSourcesPage />) },
           ...later,

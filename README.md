@@ -16,7 +16,17 @@ The full plan (requirements, architecture, schema, design system, roadmap) lives
 - Collections and tags.
 - Settings, "download my data", account deletion, data-source attributions page.
 
-Sections from later phases (flashcards, writing, listening, …) show a "coming soon" page.
+**Phase 2 (retention)**:
+
+- Flashcard decks: create by hand, or generate from a collection (and update later as the collection grows). Free-text custom cards.
+- Card types: Hanzi → Vietnamese, Vietnamese → Hanzi, Hanzi → Pinyin, Pinyin → Hanzi, Hanzi → English, audio → recognise the word. A word without a Vietnamese (or English) meaning gets no card of that type; the app reports how many were skipped instead of inventing content.
+- Scheduling with FSRS ([ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) 5.x, MIT), computed on the server. Again / Hard / Good / Easy with the predicted interval on each button, learning steps of 1 and 10 minutes, a target retention the learner can set (default 90%).
+- Per-card tracking: reviews, right / wrong, lapses, last and next review, difficulty, stability, state; suspend, reset, delete; per-card history.
+- Daily review session across all decks or one deck, honouring the daily new-card and review limits from Settings, with keyboard shortcuts and undo.
+- Review history and a statistics page: reviews per day by answer, retention, streak, cards by state, 14-day forecast, most-forgotten cards. The dashboard shows cards due today.
+- A word's status (new, learning, review, mastered) now follows its cards; "mastered" means every card is in review with an interval of 21 days or more.
+
+Sections from later phases (writing, listening, …) show a "coming soon" page.
 
 ## Repository layout
 
@@ -58,7 +68,7 @@ For Google sign-in, enable the Google provider in Supabase Auth and add `http://
 
 ```bash
 pnpm typecheck   # all packages
-pnpm test        # unit and API tests (Vitest, Supertest)
+pnpm test        # unit and API tests (Vitest, Supertest), including a 30-day simulated review run against the real SQL
 pnpm db:test     # applies migrations to an in-memory Postgres and runs the RLS isolation tests
 pnpm build
 ```
@@ -78,6 +88,7 @@ pnpm build
 | Stroke order animation | [Hanzi Writer](https://hanziwriter.org/) (library) | MIT |
 | Stroke data | [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) via hanzi-writer-data (loaded from jsDelivr) | Arphic Public License |
 | Radicals, stroke counts (planned importer) | [Unicode Unihan](https://www.unicode.org/charts/unihan.html) | Unicode License v3 |
+| Spaced repetition scheduler | [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) | MIT |
 | Fonts | Noto Sans SC / TC | SIL OFL 1.1 |
 
 No dictionary content is invented. There is no clearly licensed open Chinese-Vietnamese dictionary yet, so Vietnamese meanings come from users and are labelled by source (`dictionary`, `user`, `ai`). AI-suggested content (Phase 5) will always be marked "AI, unverified".
