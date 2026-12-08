@@ -1,9 +1,12 @@
 import type { z } from 'zod';
-import type { contentSourceSchema, learningStatusSchema, levelSystemSchema } from './schemas';
+import type { cardDirectionSchema, cardStateSchema, contentSourceSchema, learningStatusSchema, levelSystemSchema, reviewRatingSchema } from './schemas';
 
 export type LearningStatus = z.infer<typeof learningStatusSchema>;
 export type ContentSource = z.infer<typeof contentSourceSchema>;
 export type LevelSystem = z.infer<typeof levelSystemSchema>;
+export type CardDirection = z.infer<typeof cardDirectionSchema>;
+export type CardState = z.infer<typeof cardStateSchema>;
+export type ReviewRating = z.infer<typeof reviewRatingSchema>;
 
 export interface DictSense {
   lang: 'en' | 'vi';
@@ -94,6 +97,112 @@ export interface DashboardStats {
   studySecondsTotal: number;
   weeklyActivity: { date: string; seconds: number; wordsAdded: number }[];
   recentWords: Pick<Vocabulary, 'id' | 'simplified' | 'traditional' | 'pinyin' | 'createdAt'>[];
+  /** Cards due today (learning, relearning and review), before daily limits. */
+  dueToday: number;
+  reviewsToday: number;
+}
+
+// ---------------------------------------------------------------------------
+// Flashcards and spaced repetition (Phase 2)
+// ---------------------------------------------------------------------------
+
+/** FSRS scheduling state stored on every card. */
+export interface SrsCardFields {
+  state: CardState;
+  due: string;
+  stability: number;
+  difficulty: number;
+  elapsedDays: number;
+  scheduledDays: number;
+  learningSteps: number;
+  reps: number;
+  lapses: number;
+  lastReview: string | null;
+}
+
+export interface DeckCounts {
+  total: number;
+  new: number;
+  learning: number;
+  review: number;
+  suspended: number;
+  /** Learning cards due now plus review cards due today. */
+  due: number;
+}
+
+export interface Deck {
+  id: string;
+  name: string;
+  description: string | null;
+  directions: CardDirection[];
+  sourceCollectionId: string | null;
+  createdAt: string;
+  counts: DeckCounts;
+}
+
+/** The word a card is built from; content is read live, so edits to the word show on its cards. */
+export type FlashcardWord = Pick<Vocabulary, 'id' | 'simplified' | 'traditional' | 'pinyin' | 'zhuyin' | 'audioPath' | 'definitions'>;
+
+export interface Flashcard extends SrsCardFields {
+  id: string;
+  deckId: string;
+  vocabularyId: string | null;
+  direction: CardDirection;
+  /** Only for custom cards. */
+  front: string | null;
+  back: string | null;
+  suspended: boolean;
+  correctCount: number;
+  incorrectCount: number;
+  createdAt: string;
+  word: FlashcardWord | null;
+}
+
+export interface ReviewLogEntry {
+  id: string;
+  cardId: string;
+  deckId: string;
+  rating: ReviewRating;
+  /** Card state before the answer. */
+  stateBefore: CardState;
+  scheduledDays: number;
+  stability: number;
+  difficulty: number;
+  reviewedAt: string;
+  durationMs: number;
+  card?: Pick<Flashcard, 'direction' | 'front' | 'word'> | null;
+}
+
+export interface ReviewResult {
+  logId: string;
+  card: Flashcard;
+}
+
+export interface GenerateCardsResult {
+  created: number;
+  /** Already in the deck. */
+  existing: number;
+  /** Word lacks the field this direction needs (for example no Vietnamese meaning). */
+  skippedMissingContent: number;
+}
+
+export interface ReviewQueue {
+  cards: Flashcard[];
+  limits: { newPerDay: number; reviewsPerDay: number; newDoneToday: number; reviewsDoneToday: number };
+  desiredRetention: number;
+}
+
+export interface ReviewStats {
+  days: number;
+  cards: { total: number; new: number; learning: number; review: number; relearning: number; suspended: number; mature: number };
+  today: { reviews: number; newCards: number; again: number; durationMs: number; due: number };
+  /** Share of reviews of cards in review state answered Hard, Good or Easy, over the period. Null with no data. */
+  retention: number | null;
+  totals: { reviews: number; correct: number; incorrect: number; durationMs: number };
+  streakDays: number;
+  daily: { date: string; again: number; hard: number; good: number; easy: number; durationMs: number }[];
+  forecast: { date: string; count: number }[];
+  hardest: { cardId: string; direction: CardDirection; lapses: number; difficulty: number; label: string }[];
 }
 
 export interface ApiError {

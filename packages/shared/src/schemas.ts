@@ -6,6 +6,10 @@ export const uiLanguageSchema = z.enum(['vi', 'en', 'zh']);
 export const learningStatusSchema = z.enum(['new', 'learning', 'review', 'mastered', 'suspended']);
 export const contentSourceSchema = z.enum(['dictionary', 'user', 'ai']);
 export const levelSystemSchema = z.enum(['hsk2', 'hsk3', 'tocfl']);
+export const cardDirectionSchema = z.enum(['hanzi_vi', 'vi_hanzi', 'hanzi_pinyin', 'pinyin_hanzi', 'hanzi_en', 'audio_hanzi', 'custom']);
+export const wordDirectionSchema = cardDirectionSchema.exclude(['custom']);
+export const cardStateSchema = z.enum(['new', 'learning', 'review', 'relearning']);
+export const reviewRatingSchema = z.enum(['again', 'hard', 'good', 'easy']);
 
 const hanzi = z.string().trim().min(1).max(64);
 
@@ -92,5 +96,87 @@ export const userSettingsSchema = z.object({
   theme: z.enum(['light', 'dark', 'system']).default('system'),
   gamificationEnabled: z.boolean().default(true),
   timezone: z.string().max(64).default('Asia/Ho_Chi_Minh'),
+  desiredRetention: z.number().min(0.7).max(0.97).default(0.9),
 });
 export type UserSettings = z.infer<typeof userSettingsSchema>;
+
+// ---------------------------------------------------------------------------
+// Flashcards (Phase 2)
+// ---------------------------------------------------------------------------
+const directionsSchema = z.array(wordDirectionSchema).min(1).max(6).transform((d) => [...new Set(d)]);
+
+export const deckInputSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  description: z.string().trim().max(1000).optional(),
+  directions: directionsSchema.default(['hanzi_vi']),
+  sourceCollectionId: z.uuid().nullable().optional(),
+});
+export type DeckInput = z.infer<typeof deckInputSchema>;
+
+export const addWordCardsSchema = z.object({
+  vocabularyIds: z.array(z.uuid()).min(1).max(500),
+  /** Defaults to the deck's directions. */
+  directions: directionsSchema.optional(),
+});
+export type AddWordCards = z.infer<typeof addWordCardsSchema>;
+
+export const customCardSchema = z.object({
+  front: z.string().trim().min(1).max(500),
+  back: z.string().trim().min(1).max(2000),
+});
+export type CustomCardInput = z.infer<typeof customCardSchema>;
+
+export const generateCardsSchema = z.object({
+  /** Defaults to the deck's source collection. */
+  collectionId: z.uuid().optional(),
+  directions: directionsSchema.optional(),
+});
+
+export const cardUpdateSchema = z.object({
+  suspended: z.boolean().optional(),
+  front: z.string().trim().min(1).max(500).optional(),
+  back: z.string().trim().min(1).max(2000).optional(),
+  /** Forget all progress and make the card new again. */
+  reset: z.literal(true).optional(),
+});
+
+export const cardQuerySchema = z.object({
+  state: z.enum(['new', 'learning', 'review', 'relearning', 'suspended', 'due']).optional(),
+  q: z.string().trim().max(100).optional(),
+  sort: z.enum(['due', 'created_desc', 'difficulty_desc', 'lapses_desc']).default('due'),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(25),
+});
+export type CardQuery = z.infer<typeof cardQuerySchema>;
+
+export const reviewInputSchema = z.object({
+  cardId: z.uuid(),
+  rating: reviewRatingSchema,
+  /** Time spent on the card, capped at ten minutes. */
+  durationMs: z.number().int().min(0).transform((v) => Math.min(v, 600_000)).default(0),
+  /** The card's reps when it was shown; a mismatch means it was already answered elsewhere. */
+  expectedReps: z.number().int().min(0),
+});
+export type ReviewInput = z.infer<typeof reviewInputSchema>;
+
+export const reviewSessionSchema = z.object({
+  startedAt: z.iso.datetime({ offset: true }),
+  durationSeconds: z.number().int().min(0).max(86400),
+  itemsDone: z.number().int().min(0).max(10000),
+});
+
+export const reviewQueueQuerySchema = z.object({
+  deckId: z.uuid().optional(),
+});
+
+export const reviewHistoryQuerySchema = z.object({
+  deckId: z.uuid().optional(),
+  cardId: z.uuid().optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(25),
+});
+
+export const reviewStatsQuerySchema = z.object({
+  days: z.coerce.number().int().min(7).max(365).default(30),
+  deckId: z.uuid().optional(),
+});

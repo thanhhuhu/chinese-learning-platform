@@ -24,6 +24,10 @@ export function fromDbError(err: { code?: string; message: string; details?: str
       return new HttpError(400, 'invalid_value', err.message);
     case '42501':
       return new HttpError(403, 'forbidden', 'Not allowed');
+    case 'P0002':
+      return new HttpError(404, 'not_found', err.message);
+    case '40001':
+      return new HttpError(409, 'conflict', err.message);
     case 'PGRST116':
       return new HttpError(404, 'not_found', 'Resource not found');
     default:
