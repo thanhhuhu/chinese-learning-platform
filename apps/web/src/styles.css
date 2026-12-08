@@ -1,0 +1,132 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens. Values match the design system in the plan doc. */
+:root {
+  --background: #f7f6f3;
+  --card: #fffefb;
+  --popover: #fffefb;
+  --foreground: #1c1d21;
+  --muted: #efede8;
+  --muted-foreground: #6b6f7a;
+  --border: #e7e4de;
+  --input: #e2dfd8;
+  --primary: #4f46e5;
+  --primary-foreground: #ffffff;
+  --accent: #eef0fe;
+  --accent-foreground: #3730a3;
+  --success: #16a34a;
+  --warning: #d97706;
+  --destructive: #dc2626;
+  --ring: #6366f1;
+
+  --tone-1: #dc2626;
+  --tone-2: #ea7a0c;
+  --tone-3: #16a34a;
+  --tone-4: #2563eb;
+  --tone-5: #6b7280;
+}
+
+.dark {
+  --background: #0f1115;
+  --card: #171a21;
+  --popover: #1b1f27;
+  --foreground: #e8e9ed;
+  --muted: #20242d;
+  --muted-foreground: #9aa0ac;
+  --border: #262a33;
+  --input: #2d323c;
+  --primary: #818cf8;
+  --primary-foreground: #0f1115;
+  --accent: #23264a;
+  --accent-foreground: #c7d2fe;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --destructive: #f87171;
+  --ring: #818cf8;
+
+  --tone-1: #f87171;
+  --tone-2: #fb923c;
+  --tone-3: #4ade80;
+  --tone-4: #60a5fa;
+  --tone-5: #9ca3af;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-popover: var(--popover);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-destructive: var(--destructive);
+  --color-ring: var(--ring);
+  --color-tone-1: var(--tone-1);
+  --color-tone-2: var(--tone-2);
+  --color-tone-3: var(--tone-3);
+  --color-tone-4: var(--tone-4);
+  --color-tone-5: var(--tone-5);
+
+  --font-sans: 'Inter', 'Noto Sans SC', 'Noto Sans TC', system-ui, sans-serif;
+  --font-hans: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-hant: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+  @media (min-width: 1280px) {
+    body {
+      font-size: 14px;
+    }
+  }
+  :lang(zh-Hans) {
+    font-family: var(--font-hans);
+  }
+  :lang(zh-Hant) {
+    font-family: var(--font-hant);
+  }
+  ruby rt {
+    font-family: var(--font-sans);
+    font-size: 0.5em;
+    color: var(--muted-foreground);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

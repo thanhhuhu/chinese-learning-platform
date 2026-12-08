@@ -1,0 +1,97 @@
+import type { Messages } from './vi';
+
+const zh: Messages = {
+  appName: '中文学习',
+  nav: {
+    dashboard: '总览', vocabulary: '生词本', collections: '词集', dictionary: '词典', flashcards: '闪卡',
+    writing: '写字练习', listening: '听力', reading: '阅读', grammar: '语法', exercises: '练习', paths: '学习路径',
+    statistics: '统计', planner: '学习计划', settings: '设置', collapse: '收起侧栏', expand: '展开侧栏', menu: '打开菜单',
+  },
+  common: {
+    save: '保存', saving: '正在保存…', cancel: '取消', delete: '删除', edit: '编辑', add: '添加', search: '搜索',
+    loading: '加载中…', retry: '重试', back: '返回', close: '关闭', confirm: '确认', export: '导出', import: '导入',
+    all: '全部', optional: '可选', errorTitle: '出错了', errorBody: '数据加载失败，请重试。', comingSoon: '即将推出',
+    comingSoonBody: '该功能属于开发路线图的第 {{phase}} 阶段。', notFound: '页面不存在', goHome: '回到总览',
+    deleteConfirm: '确定删除吗？此操作无法撤销。', saved: '已保存', deleted: '已删除', page: '第 {{page}} / {{pages}} 页',
+    prev: '上一页', next: '下一页',
+  },
+  topbar: {
+    searchPlaceholder: '搜索汉字、拼音、释义…', notifications: '通知', noNotifications: '暂无通知。', theme: '主题',
+    light: '浅色', dark: '深色', system: '跟随系统', language: '语言', profile: '个人资料', signOut: '退出登录',
+    dictionaryResults: '词典', myWords: '我的生词', seeAll: '查看“{{q}}”的全部结果',
+  },
+  auth: {
+    signIn: '登录', signUp: '注册', email: '邮箱', password: '密码', passwordHint: '至少 8 个字符', displayName: '昵称',
+    google: '使用 Google 继续', or: '或', forgot: '忘记密码？', noAccount: '还没有账号？', haveAccount: '已有账号？',
+    checkEmail: '请查收邮件以确认账号。', resetTitle: '重置密码', resetSend: '发送重置链接',
+    resetSent: '如果该邮箱存在，重置链接已发送。', newPassword: '新密码', updatePassword: '更新密码', passwordUpdated: '密码已更新。',
+    notConfigured: '尚未配置 Supabase。请在 apps/web/.env 中添加 VITE_SUPABASE_URL 和 VITE_SUPABASE_ANON_KEY。',
+    tagline: '词典、生词本与间隔重复复习，助你学好中文。',
+  },
+  onboarding: {
+    title: '设置你的学习', subtitle: '之后可随时在设置中修改。', script: '默认字体', simplified: '简体（中国大陆）',
+    traditional: '繁体（台湾）', phonetic: '注音方式', pinyin: '拼音', zhuyin: '注音符号', both: '两者', exam: '目标考试',
+    hsk: 'HSK', tocfl: 'TOCFL', none: '暂无', level: '当前等级', dailyGoal: '每天新词数', start: '开始学习',
+  },
+  dashboard: {
+    greeting: '你好，{{name}}', greetingAnon: '你好', subtitle: '今天学点什么？', totalWords: '生词总数', learning: '学习中',
+    dueToday: '今日待复习', dueNote: '第 2 阶段（闪卡）上线', streak: '连续学习', days: '{{count}} 天',
+    studyTime: '累计学习时间', addedThisWeek: '本周 +{{count}}', weeklyActivity: '最近 7 天', wordsAdded: '新词',
+    recent: '最近添加', noRecent: '还没有保存生词。去词典查一个词吧。', quickActions: '快捷操作', addWord: '添加生词',
+    lookUp: '打开词典', importWords: '导入词表', newCollection: '新建词集', progress: '进度', goal: '目标：{{level}}',
+    noGoal: '尚未设定考试目标', statusBreakdown: '生词状态',
+  },
+  status: { new: '新词', learning: '学习中', review: '复习', mastered: '已掌握', suspended: '暂停' },
+  dictionary: {
+    title: '词典', subtitle: '可按汉字、拼音（带或不带声调）、注音、英文或越南文释义搜索。',
+    placeholder: '例如：学习、xuexi、ㄒㄩㄝ、study、học',
+    mode: { auto: '自动', hanzi: '汉字', pinyin: '拼音', zhuyin: '注音', english: '英文', vietnamese: '越南文' },
+    searchedAs: '搜索方式：{{mode}}', noResults: '没有找到“{{q}}”的结果。', empty: '输入一个词开始查询。',
+    noDataHint: '如果词典为空，请先导入 CC-CEDICT（见 README）。', meanings: '释义', english: '英文', vietnamese: '越南文',
+    noVietnamese: '该词暂无经过核实的越南文释义。保存生词时可以自行添加。', characters: '汉字', radical: '部首',
+    strokes: '{{count}} 画', decomposition: '结构', strokeOrder: '笔顺', otherReadings: '其他读音', examples: '例句',
+    addToVocabulary: '加入生词本', added: '已加入生词本', alreadySaved: '已在生词本中', source: '来源：{{source}}',
+    traditional: '繁体', simplified: '简体',
+  },
+  vocabulary: {
+    title: '生词本', subtitle: '你的个人生词本。', add: '添加生词', edit: '编辑生词', import: '导入', export: '导出',
+    searchPlaceholder: '搜索汉字、拼音、释义…', empty: '还没有生词', emptyBody: '从词典保存、手动添加，或导入 CSV / Excel / JSON 文件。',
+    noMatch: '没有符合筛选条件的生词。',
+    filters: { status: '状态', hsk: 'HSK', tocfl: 'TOCFL', tag: '标签', collection: '词集', favorite: '收藏', sort: '排序' },
+    sort: { created_desc: '最新', created_asc: '最早', pinyin: '按拼音' },
+    fields: {
+      simplified: '简体', traditional: '繁体', pinyin: '拼音', pinyinHint: '声调符号（nǐ hǎo）或数字（ni3 hao3）', zhuyin: '注音',
+      zhuyinHint: '留空则根据数字拼音自动生成', meaningVi: '越南文释义', meaningEn: '英文释义', partOfSpeech: '词性',
+      definitionZh: '中文解释', hskLevel: 'HSK 等级', tocflLevel: 'TOCFL 等级', status: '状态', favorite: '收藏',
+      notes: '个人笔记', examples: '例句', exampleChinese: '中文句子', examplePinyin: '拼音', exampleVi: '越南文翻译',
+      tags: '标签', collections: '词集', addMeaning: '添加释义', addExample: '添加例句', newTag: '新标签…',
+    },
+    fromDictionary: '从词典填写', created: '已添加生词', duplicate: '该词（相同汉字和拼音）已存在。',
+    detail: { meanings: '释义', examples: '例句', notes: '笔记', info: '信息', added: '添加日期', openInDictionary: '在词典中查看' },
+    selected: '已选 {{count}} 个', deleteSelected: '删除所选', addToCollection: '加入词集',
+  },
+  import: {
+    title: '导入生词', subtitle: '支持 CSV、Excel（.xlsx）和 JSON，每次最多 1000 个词。', choose: '选择文件',
+    drop: '拖放文件到此处或点击选择', columns: '匹配列', columnsHint: '为每个字段选择对应的列。汉字和拼音为必填。',
+    ignore: '— 忽略 —', preview: '预览（{{count}} 行有效）', invalidRows: '{{count}} 行缺少汉字或拼音，将被跳过。',
+    run: '导入 {{count}} 个词', done: '已导入 {{imported}} 个词，跳过 {{skipped}} 个重复。', template: '下载 CSV 模板',
+    target: '加入词集', tooMany: '文件超过 1000 行，只导入前 1000 行。', parseError: '无法读取文件：{{message}}',
+  },
+  collections: {
+    title: '词集', subtitle: '按主题、课程或考试整理生词。', new: '新建词集', name: '名称', description: '描述',
+    empty: '还没有词集', emptyBody: '创建词集来整理相关生词。', words: '{{count}} 个词', noWords: '该词集为空。请在生词本页面添加。',
+    tags: '标签', newTag: '新建标签', noTags: '还没有标签。',
+  },
+  settings: {
+    title: '设置', profile: '个人资料', learning: '学习偏好', appearance: '外观', data: '数据与账号', toneColors: '按声调着色',
+    toneColorsHint: '一声红、二声橙、三声绿、四声蓝、轻声灰。', dailyReviews: '每天复习卡片数', timezone: '时区',
+    exportData: '下载我的全部数据（JSON）', exportVocab: '导出生词（CSV）', deleteAccount: '删除账号',
+    deleteAccountBody: '所有生词、词集和学习记录将被永久删除。输入 DELETE 以确认。', deleteAccountConfirm: '永久删除',
+    dataSources: '数据来源与许可',
+  },
+  sources: { title: '数据来源', intro: '词典内容来自以下开放数据集。用户添加或 AI 生成的释义都会明确标注。' },
+  source: { dictionary: '词典', user: '我的', ai: 'AI，未核实', cc_cedict: 'CC-CEDICT', editor: '编辑' },
+  audio: { play: '播放读音', slow: '慢速播放', unsupported: '浏览器不支持中文朗读' },
+};
+
+export default zh;
