@@ -8,3 +8,4 @@ dist
 coverage
 scripts/import/data/
 supabase/.temp
+.vercel
