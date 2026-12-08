@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, BookMarked, Pencil, X } from 'lucide-react';
+import { ArrowLeft, BookMarked, Layers, Pencil, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/misc';
@@ -34,10 +34,18 @@ export function CollectionDetailPage() {
         title={col.data.name}
         description={col.data.description ?? t('collections.words', { count: col.data.itemCount })}
         actions={
-          <Button variant="outline" onClick={() => setEditing(true)}>
-            <Pencil />
-            {t('common.edit')}
-          </Button>
+          <>
+            <Button variant="outline" onClick={() => setEditing(true)}>
+              <Pencil />
+              {t('common.edit')}
+            </Button>
+            <Button asChild disabled={!col.data.itemCount}>
+              <Link to={`/flashcards?fromCollection=${col.data.id}`}>
+                <Layers />
+                {t('flashcards.fromCollection')}
+              </Link>
+            </Button>
+          </>
         }
       />
       {words.isLoading ? (

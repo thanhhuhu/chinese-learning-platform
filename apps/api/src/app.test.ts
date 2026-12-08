@@ -106,4 +106,54 @@ describe('API', () => {
     const res = await request(app).get('/api/v1/nope').expect(404);
     expect(res.body.error.code).toBe('not_found');
   });
+
+  it('schedules an answer with FSRS and records it atomically', async () => {
+    const card = {
+      id: '33333333-3333-4333-8333-333333333333', deck_id: '44444444-4444-4444-8444-444444444444', vocabulary_id: null, direction: 'custom',
+      front: 'a', back: 'b', state: 'new', due: '2026-12-08T00:00:00Z', stability: 0, difficulty: 0, elapsed_days: 0, scheduled_days: 0,
+      learning_steps: 0, reps: 0, lapses: 0, last_review: null, suspended: false, correct_count: 0, incorrect_count: 0, created_at: '2026-12-08T00:00:00Z',
+    };
+    const { app, db } = setup({
+      flashcards: card,
+      user_settings: { daily_new_words: 10, daily_review_cards: 30, desired_retention: 0.9 },
+      'rpc:record_review': { logId: '55555555-5555-4555-8555-555555555555', card: { ...card, state: 'learning', reps: 1 } },
+    });
+    const res = await request(app)
+      .post('/api/v1/reviews')
+      .set('Authorization', 'Bearer good')
+      .send({ cardId: card.id, rating: 'good', durationMs: 5000, expectedReps: 0 })
+      .expect(200);
+    const call = db.calls.find((c) => c.rpc === 'record_review')!;
+    expect(call.args).toMatchObject({ p_card_id: card.id, p_expected_reps: 0, p_rating: 3, p_duration_ms: 5000, p_card: { state: 'learning', reps: 1 } });
+    expect(res.body).toMatchObject({ logId: '55555555-5555-4555-8555-555555555555', card: { state: 'learning', reps: 1 } });
+  });
+
+  it('rejects an unknown rating', async () => {
+    const { app } = setup();
+    await request(app)
+      .post('/api/v1/reviews')
+      .set('Authorization', 'Bearer good')
+      .send({ cardId: '33333333-3333-4333-8333-333333333333', rating: 'perfect', expectedReps: 0 })
+      .expect(400);
+  });
+
+  it('skips words that lack the content a card direction needs', async () => {
+    const deckId = '44444444-4444-4444-8444-444444444444';
+    const words = [
+      { id: '66666666-6666-4666-8666-666666666661', vocabulary_definitions: [{ lang: 'vi' }, { lang: 'en' }] },
+      { id: '66666666-6666-4666-8666-666666666662', vocabulary_definitions: [{ lang: 'en' }] },
+    ];
+    const { app, db } = setup({ flashcard_decks: { id: deckId, directions: ['hanzi_vi', 'hanzi_pinyin'], source_collection_id: null }, vocabulary: words, flashcards: [] });
+    const res = await request(app)
+      .post(`/api/v1/flashcards/decks/${deckId}/cards`)
+      .set('Authorization', 'Bearer good')
+      .send({ vocabularyIds: words.map((w) => w.id) })
+      .expect(201);
+    const upsert = db.calls.filter((c) => c.table === 'flashcards').flatMap((c) => c.ops).find(([op]) => op === 'upsert')!;
+    const rows = upsert[1][0] as { vocabulary_id: string; direction: string; state: string }[];
+    expect(rows.map((r) => `${r.vocabulary_id.slice(-1)}:${r.direction}`)).toEqual(['1:hanzi_vi', '1:hanzi_pinyin', '2:hanzi_pinyin']);
+    expect(rows.every((r) => r.state === 'new')).toBe(true);
+    // The fake database returns no inserted rows, so they count as already present; the skip count is what matters here.
+    expect(res.body.skippedMissingContent).toBe(1);
+  });
 });

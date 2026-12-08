@@ -24,15 +24,13 @@ function useChineseVoiceAvailable() {
 
 /**
  * Plays an uploaded recording when there is one; otherwise uses the browser's
- * text-to-speech (quality depends on the device, so this is labelled as TTS).
+ * text-to-speech (quality depends on the device).
  */
-export function AudioButton({ text, audioUrl, slow = true }: { text: string; audioUrl?: string | null; slow?: boolean }) {
-  const { t } = useTranslation();
+export function useSpeech(text: string, audioUrl?: string | null) {
   const script = useUi((s) => s.script);
   const ttsOk = useChineseVoiceAvailable();
   const lang = script === 'traditional' ? 'zh-TW' : 'zh-CN';
-
-  const play = (rate: number) => {
+  const play = (rate = 1) => {
     if (audioUrl) {
       const a = new Audio(audioUrl);
       a.playbackRate = rate;
@@ -47,8 +45,14 @@ export function AudioButton({ text, audioUrl, slow = true }: { text: string; aud
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(u);
   };
+  return { play, available: !!audioUrl || ttsOk };
+}
 
-  if (!audioUrl && !ttsOk) {
+export function AudioButton({ text, audioUrl, slow = true }: { text: string; audioUrl?: string | null; slow?: boolean }) {
+  const { t } = useTranslation();
+  const { play, available } = useSpeech(text, audioUrl);
+
+  if (!available) {
     return (
       <Tooltip content={t('audio.unsupported')} side="top">
         <span>

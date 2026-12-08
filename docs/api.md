@@ -28,3 +28,22 @@ Errors have the shape `{ "error": { "code": "...", "message": "...", "details": 
 | POST | `/me/study-sessions` | yes | Record study time |
 | GET | `/me/export` | yes | All of the user's data as JSON |
 | DELETE | `/me` | yes | Body `{ "confirm": "DELETE" }`. Deletes the account and all data |
+
+## Flashcards and reviews (Phase 2)
+
+| Method | Path | Auth | Notes |
+| --- | --- | --- | --- |
+| GET/POST | `/flashcards/decks` | yes | List with card counts / create. `{ name, description?, directions[], sourceCollectionId? }`; with a collection, cards are generated at once |
+| GET/PATCH/DELETE | `/flashcards/decks/:id` | yes | Read / update / delete (cards and their history go with it) |
+| GET | `/flashcards/decks/:id/cards` | yes | `state=new\|learning\|review\|relearning\|suspended\|due`, `q`, `sort=due\|created_desc\|difficulty_desc\|lapses_desc`, `page`, `pageSize` |
+| POST | `/flashcards/decks/:id/cards` | yes | `{ vocabularyIds, directions? }` add chosen words |
+| POST | `/flashcards/decks/:id/custom-cards` | yes | `{ front, back }` free-text card |
+| POST | `/flashcards/decks/:id/generate` | yes | `{ collectionId?, directions? }` add missing cards from a collection. Returns `{ created, existing, skippedMissingContent }` |
+| GET/PATCH/DELETE | `/flashcards/cards/:id` | yes | PATCH `{ suspended?, front?, back?, reset? }` |
+| POST | `/flashcards/cards/bulk-delete` | yes | `{ ids }` |
+| GET | `/reviews/queue?deckId=` | yes | Today's cards within the daily limits in settings |
+| POST | `/reviews` | yes | `{ cardId, rating: again\|hard\|good\|easy, durationMs, expectedReps }`. FSRS runs on the server; 409 if the card was already answered |
+| POST | `/reviews/:logId/undo` | yes | Undo the latest answer on a card |
+| POST | `/reviews/session` | yes | `{ startedAt, durationSeconds, itemsDone }` records study time |
+| GET | `/reviews/history` | yes | `deckId?`, `cardId?`, `page`, `pageSize` |
+| GET | `/reviews/stats` | yes | `days` (7 to 365), `deckId?` |

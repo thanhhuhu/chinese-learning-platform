@@ -19,6 +19,7 @@ function mapSettings(r: Record<string, any>): UserSettings & { onboarded: boolea
     theme: r.theme,
     gamificationEnabled: r.gamification_enabled,
     timezone: r.timezone,
+    desiredRetention: Number(r.desired_retention ?? 0.9),
     onboarded: r.onboarded_at !== null,
   };
 }
@@ -35,13 +36,14 @@ const SETTINGS_COLUMNS: Record<keyof UserSettings, string> = {
   theme: 'theme',
   gamificationEnabled: 'gamification_enabled',
   timezone: 'timezone',
+  desiredRetention: 'desired_retention',
 };
 
 /** Tables exported for "download my data", in dependency order. */
 const EXPORT_TABLES = [
   'profiles', 'user_settings', 'vocabulary', 'vocabulary_definitions', 'vocabulary_examples',
   'vocabulary_tags', 'vocabulary_tag_links', 'folders', 'vocabulary_collections', 'collection_items',
-  'study_sessions', 'learning_goals',
+  'study_sessions', 'learning_goals', 'flashcard_decks', 'flashcards', 'review_logs',
 ] as const;
 
 export function meRouter(supabase: SupabaseFactory) {

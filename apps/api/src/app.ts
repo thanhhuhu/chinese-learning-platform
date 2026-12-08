@@ -10,6 +10,8 @@ import { dictionaryRouter } from './routes/dictionary';
 import { vocabularyRouter } from './routes/vocabulary';
 import { collectionsRouter, foldersRouter, tagsRouter } from './routes/collections';
 import { meRouter } from './routes/me';
+import { flashcardsRouter } from './routes/flashcards';
+import { reviewsRouter } from './routes/reviews';
 
 export function createApp(env: Pick<Env, 'CORS_ORIGIN' | 'NODE_ENV'>, supabase: SupabaseFactory) {
   const app = express();
@@ -35,6 +37,8 @@ export function createApp(env: Pick<Env, 'CORS_ORIGIN' | 'NODE_ENV'>, supabase: 
   v1.use('/folders', auth, foldersRouter());
   v1.use('/tags', auth, tagsRouter());
   v1.use('/me', auth, meRouter(supabase));
+  v1.use('/flashcards', auth, flashcardsRouter());
+  v1.use('/reviews', auth, reviewsRouter());
 
   app.use('/api/v1', v1);
   app.use(notFoundHandler);
