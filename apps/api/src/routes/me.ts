@@ -20,6 +20,9 @@ function mapSettings(r: Record<string, any>): UserSettings & { onboarded: boolea
     gamificationEnabled: r.gamification_enabled,
     timezone: r.timezone,
     desiredRetention: Number(r.desired_retention ?? 0.9),
+    dailyXpGoal: r.daily_xp_goal ?? 30,
+    reminderEnabled: r.reminder_enabled ?? false,
+    reminderTime: String(r.reminder_time ?? '20:00').slice(0, 5),
     onboarded: r.onboarded_at !== null,
   };
 }
@@ -37,6 +40,9 @@ const SETTINGS_COLUMNS: Record<keyof UserSettings, string> = {
   gamificationEnabled: 'gamification_enabled',
   timezone: 'timezone',
   desiredRetention: 'desired_retention',
+  dailyXpGoal: 'daily_xp_goal',
+  reminderEnabled: 'reminder_enabled',
+  reminderTime: 'reminder_time',
 };
 
 /** Tables exported for "download my data", in dependency order. */
@@ -45,6 +51,8 @@ const EXPORT_TABLES = [
   'vocabulary_tags', 'vocabulary_tag_links', 'folders', 'vocabulary_collections', 'collection_items',
   'study_sessions', 'learning_goals', 'flashcard_decks', 'flashcards', 'review_logs',
   'writing_practice', 'practice_attempts', 'listening_materials',
+  'user_grammar', 'reading_materials', 'reading_progress', 'exercise_sessions', 'exercise_answers',
+  'ai_conversations', 'ai_messages', 'ai_usage', 'user_achievements', 'planner_tasks',
 ] as const;
 
 export function meRouter(supabase: SupabaseFactory) {
@@ -129,7 +137,7 @@ export function meRouter(supabase: SupabaseFactory) {
       for (let page = 0; ; page++) {
         let query = db.from(table).select('*');
         // Built-in listening lessons are readable by everyone but are not the user's data
-        if (table === 'listening_materials') query = query.eq('user_id', userId);
+        if (table === 'listening_materials' || table === 'reading_materials') query = query.eq('user_id', userId);
         const batch = unwrap(await query.range(page * 1000, page * 1000 + 999)) as unknown[];
         rows.push(...batch);
         if (batch.length < 1000) break;

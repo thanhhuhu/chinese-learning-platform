@@ -44,6 +44,11 @@ const ExercisesPage = named(() => import('@/features/exercises/ExercisesPage'), 
 const ExerciseSessionPage = named(() => import('@/features/exercises/ExerciseSessionPage'), 'ExerciseSessionPage');
 const PathsPage = named(() => import('@/features/paths/PathsPage'), 'PathsPage');
 const PathLevelPage = named(() => import('@/features/paths/PathLevelPage'), 'PathLevelPage');
+const TutorPage = named(() => import('@/features/tutor/TutorPage'), 'TutorPage');
+const TextImportPage = named(() => import('@/features/text-import/TextImportPage'), 'TextImportPage');
+const AchievementsPage = named(() => import('@/features/achievements/AchievementsPage'), 'AchievementsPage');
+const PlannerPage = named(() => import('@/features/planner/PlannerPage'), 'PlannerPage');
+const AnalyticsPage = named(() => import('@/features/analytics/AnalyticsPage'), 'AnalyticsPage');
 
 const page = (el: React.ReactNode) => <Suspense fallback={<Skeleton className="h-64" />}>{el}</Suspense>;
 import { NotFoundPage } from '@/pages/NotFoundPage';
@@ -83,6 +88,7 @@ const router = createBrowserRouter([
           { path: 'flashcards/decks/:id', element: page(<DeckDetailPage />) },
           { path: 'flashcards/review', element: page(<ReviewPage />) },
           { path: 'statistics', element: page(<StatisticsPage />) },
+          { path: 'statistics/insights', element: page(<AnalyticsPage />) },
           { path: 'writing', element: page(<WritingPage />) },
           { path: 'writing/session', element: page(<WritingSessionPage />) },
           { path: 'writing/:char', element: page(<CharacterPage />) },
@@ -103,6 +109,11 @@ const router = createBrowserRouter([
           { path: 'exercises/session/:id', element: page(<ExerciseSessionPage />) },
           { path: 'paths', element: page(<PathsPage />) },
           { path: 'paths/:system/:level', element: page(<PathLevelPage />) },
+          { path: 'tutor', element: page(<TutorPage />) },
+          { path: 'tutor/:id', element: page(<TutorPage />) },
+          { path: 'import-text', element: page(<TextImportPage />) },
+          { path: 'achievements', element: page(<AchievementsPage />) },
+          { path: 'planner', element: page(<PlannerPage />) },
           { path: 'settings', element: page(<SettingsPage />) },
           { path: 'about/data-sources', element: page(<DataSourcesPage />) },
           ...later,

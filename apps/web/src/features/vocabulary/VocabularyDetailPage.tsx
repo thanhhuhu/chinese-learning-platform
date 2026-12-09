@@ -15,6 +15,7 @@ import { StrokeOrderPlayer } from '@/components/chinese/StrokeOrderPlayer';
 import { isHanzi } from '@/lib/chinese';
 import { useUi } from '@/stores/ui';
 import { useDeleteVocabulary, useToggleFavorite, useVocabulary } from './api';
+import { AiExplainCard } from './AiExplainCard';
 
 export function VocabularyDetailPage() {
   const { t } = useTranslation();
@@ -145,6 +146,7 @@ export function VocabularyDetailPage() {
         </div>
 
         <div className="space-y-6">
+          <AiExplainCard word={w} />
           <Card>
             <CardHeader>
               <CardTitle>{t('dictionary.strokeOrder')}</CardTitle>

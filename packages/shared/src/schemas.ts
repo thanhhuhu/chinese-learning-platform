@@ -47,7 +47,16 @@ export const vocabularyInputSchema = z.object({
 });
 export type VocabularyInput = z.infer<typeof vocabularyInputSchema>;
 
-export const vocabularyUpdateSchema = vocabularyInputSchema.partial();
+/**
+ * A PATCH changes only the fields it sends. Built from the unwrapped fields so
+ * that the defaults above (status 'new', empty meanings, …) are not filled in:
+ * with them, toggling a favourite used to wipe the word's meanings and tags.
+ */
+export const vocabularyUpdateSchema = z.object(
+  Object.fromEntries(
+    Object.entries(vocabularyInputSchema.shape).map(([k, v]) => [k, (v instanceof z.ZodDefault ? v.unwrap() : v).optional()]),
+  ) as { [K in keyof typeof vocabularyInputSchema.shape]: z.ZodOptional<(typeof vocabularyInputSchema.shape)[K] extends z.ZodDefault<infer I> ? I : (typeof vocabularyInputSchema.shape)[K]> },
+);
 export type VocabularyUpdate = z.infer<typeof vocabularyUpdateSchema>;
 
 export const vocabularyQuerySchema = z.object({
@@ -97,6 +106,9 @@ export const userSettingsSchema = z.object({
   gamificationEnabled: z.boolean().default(true),
   timezone: z.string().max(64).default('Asia/Ho_Chi_Minh'),
   desiredRetention: z.number().min(0.7).max(0.97).default(0.9),
+  dailyXpGoal: z.number().int().min(10).max(500).default(30),
+  reminderEnabled: z.boolean().default(false),
+  reminderTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'HH:MM').default('20:00'),
 });
 export type UserSettings = z.infer<typeof userSettingsSchema>;
 

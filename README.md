@@ -43,7 +43,16 @@ The full plan (requirements, architecture, schema, design system, roadmap) lives
 - Exercise generator: from the vocabulary, a deck, a collection, weak words, a path unit or a grammar level. Question types: meaning, reverse (meaning → characters), Pinyin, tones, listening, typing Pinyin, fill the blank from the word's own example sentence, and word order (grammar). Every option comes from real data (other words' meanings and forms); nothing is invented. Answers are stored on the server and graded there, with instant feedback after each question.
 - Exam paths: HSK 2.0 (1–6), HSK 3.0 (1–6 and 7–9) and TOCFL (入門級 to 流利級) word lists split into units of 20 words, with progress against the learner's vocabulary, "add this unit" (as a collection, optionally with a flashcard deck), exercises and writing practice per unit, and the level's grammar and texts.
 
-Sections from later phases (planner, AI tutor, …) show a "coming soon" page.
+**Phase 5 (assist)**:
+
+- AI tutor (Claude): chat in Vietnamese about words, grammar, sentence corrections, examples, translations and comparisons, with quick actions, streamed answers, saved conversations and a daily per-user limit. Every AI answer is labelled "AI, chưa kiểm chứng" and kept apart from dictionary data.
+- AI suggestions on a vocabulary word: Vietnamese meanings, Hán Việt reading, usage and examples. Nothing is saved unless the learner adds it, and what is added keeps the source `ai`.
+- Text import: take Chinese text from a photo (Claude vision, or Tesseract in the browser so the image never leaves the device), a PDF (text layer with pdf.js; scanned pages are rendered and recognised) or pasted text. The result is editable, then split into words with Pinyin, CC-CEDICT meanings and HSK levels; new words can be added to the vocabulary in bulk, the text can become a reading text, or be sent to the tutor for translation.
+- Gamification: XP from real activity (the rules are shown in the app), levels, daily XP goal, current and longest streak, a 12-month activity heatmap and 40 badges in ladders. It can be switched off in Settings.
+- Planner: a month calendar with each day's activity, to-do items per day (with a link to the right practice page), daily / weekly / monthly goals with progress, and a daily reminder (in-app toast, plus a browser notification if allowed) while the app is open.
+- Advanced analytics: reviews and accuracy by hour, study time by weekday and by skill, accuracy by exercise type, vocabulary by HSK level, retention by month, and short written insights once there is enough data.
+
+AI features need `ANTHROPIC_API_KEY` on the API. Without it the app works as before and the AI pages explain that the assistant is not configured.
 
 ## Repository layout
 
@@ -78,7 +87,11 @@ pnpm --filter @clp/import cedict
 # 4. Exam word lists for learning paths (HSK 2.0 and 3.0; add `-- --tocfl` for TOCFL, see licenses below)
 pnpm --filter @clp/import levels
 
-# 5. Run
+# 5. Optional: AI tutor, AI OCR and word suggestions
+#    In apps/api/.env set ANTHROPIC_API_KEY (and optionally AI_MODEL, default claude-opus-5-5;
+#    AI_DAILY_LIMIT, default 100 requests per user per day)
+
+# 6. Run
 pnpm dev        # web on http://localhost:5173, API on http://localhost:4000
 ```
 
@@ -114,8 +127,11 @@ pnpm build
 | Radicals, stroke counts (planned importer) | [Unicode Unihan](https://www.unicode.org/charts/unihan.html) | Unicode License v3 |
 | Spaced repetition scheduler | [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) | MIT |
 | Fonts | Noto Sans SC / TC | SIL OFL 1.1 |
+| Browser OCR | [Tesseract.js](https://github.com/naptha/tesseract.js) with `chi_sim` / `chi_tra` from [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast) (core and language data load from jsDelivr; set `VITE_TESSERACT_CORE_PATH` / `VITE_TESSERACT_LANG_PATH` to self-host) | Apache-2.0 |
+| PDF text extraction | [pdf.js](https://github.com/mozilla/pdf.js) | Apache-2.0 |
+| AI tutor, AI OCR, word suggestions | Claude (Anthropic API), only when `ANTHROPIC_API_KEY` is set | Output labelled "AI, unverified" |
 
-No dictionary content is invented. There is no clearly licensed open Chinese-Vietnamese dictionary yet, so Vietnamese meanings come from users and are labelled by source (`dictionary`, `user`, `ai`). AI-suggested content (Phase 5) will always be marked "AI, unverified".
+No dictionary content is invented. There is no clearly licensed open Chinese-Vietnamese dictionary yet, so Vietnamese meanings come from users and are labelled by source (`dictionary`, `user`, `ai`). AI-suggested content is always marked "AI, unverified" (`AI, chưa kiểm chứng`).
 
 Pronunciation uses the browser's Web Speech API where a Chinese voice is installed; quality depends on the device. Users can attach their own audio.
 

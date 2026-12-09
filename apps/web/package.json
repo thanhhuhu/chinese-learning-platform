@@ -23,6 +23,7 @@
     "i18next": "^27.2.11",
     "lucide-react": "^1.89.0",
     "papaparse": "^5.7.1",
+    "pdfjs-dist": "^6.5.438",
     "radix-ui": "^1.8.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -32,6 +33,7 @@
     "read-excel-file": "^9.3.25",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
+    "tesseract.js": "^7.0.0",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },

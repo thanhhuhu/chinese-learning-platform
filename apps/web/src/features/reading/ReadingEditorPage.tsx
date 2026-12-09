@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
@@ -22,7 +22,9 @@ export function ReadingEditorPage() {
   const [title, setTitle] = useState('');
   const [titleVi, setTitleVi] = useState('');
   const [hsk, setHsk] = useState('');
-  const [text, setText] = useState('');
+  // Text handed over from "Import text" (photo, PDF or paste)
+  const handed = (useLocation().state as { text?: string } | null)?.text;
+  const [text, setText] = useState(() => (handed ?? '').slice(0, MAX_CHARS));
   const [translationVi, setTranslationVi] = useState('');
   const [error, setError] = useState<string | null>(null);
 

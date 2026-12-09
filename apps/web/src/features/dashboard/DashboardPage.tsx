@@ -1,7 +1,8 @@
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { BookA, BookMarked, CalendarClock, Clock, Flame, FolderPlus, Layers, Plus, Upload } from 'lucide-react';
+import { BookA, BookMarked, CalendarClock, Clock, Flame, FolderPlus, Layers, Plus, ScanText, Upload } from 'lucide-react';
+import { DashboardProgress } from '@/features/achievements/DashboardProgress';
 import type { LearningStatus } from '@clp/shared';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -99,6 +100,8 @@ export function DashboardPage() {
             )}
           </div>
 
+          <DashboardProgress />
+
           <div className="grid gap-6 lg:grid-cols-3">
             <Card className="lg:col-span-2">
               <CardHeader>
@@ -129,6 +132,12 @@ export function DashboardPage() {
                   <Link to="/vocabulary/new">
                     <Plus />
                     {t('dashboard.addWord')}
+                  </Link>
+                </Button>
+                <Button variant="outline" className="justify-start" asChild>
+                  <Link to="/import-text">
+                    <ScanText />
+                    {t('nav.textImport')}
                   </Link>
                 </Button>
                 <Button variant="outline" className="justify-start" asChild>

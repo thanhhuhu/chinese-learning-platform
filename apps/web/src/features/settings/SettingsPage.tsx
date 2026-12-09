@@ -117,6 +117,12 @@ export function SettingsPage() {
           <Row label={t('settings.dailyReviews')} htmlFor="reviews">
             <Input id="reviews" type="number" min={0} max={1000} defaultValue={s.dailyReviewCards} onBlur={(e) => set({ dailyReviewCards: Number(e.target.value) })} />
           </Row>
+          <Row label={t('settingsAssist.gamification')} hint={t('settingsAssist.gamificationHint')} htmlFor="gami">
+            <Switch id="gami" checked={s.gamificationEnabled} onCheckedChange={(v) => set({ gamificationEnabled: v })} />
+          </Row>
+          <Row label={t('settingsAssist.dailyXpGoal')} hint={t('settingsAssist.dailyXpGoalHint')} htmlFor="xpgoal">
+            <Input id="xpgoal" type="number" min={10} max={500} defaultValue={s.dailyXpGoal} onBlur={(e) => set({ dailyXpGoal: Math.min(500, Math.max(10, Number(e.target.value) || 30)) })} />
+          </Row>
           <Row label={t('settings.desiredRetention')} hint={t('settings.desiredRetentionHint')} htmlFor="retention">
             <NativeSelect id="retention" value={String(Math.round((s.desiredRetention ?? 0.9) * 100))} onChange={(e) => set({ desiredRetention: Number(e.target.value) / 100 })}>
               {[80, 85, 90, 93, 95, 97].map((v) => (

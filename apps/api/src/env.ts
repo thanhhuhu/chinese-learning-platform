@@ -7,6 +7,10 @@ const envSchema = z.object({
   SUPABASE_URL: z.url(),
   SUPABASE_ANON_KEY: z.string().min(1),
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
+  // AI tutor, word explanations and photo OCR. Optional: without a key these features say "not configured".
+  ANTHROPIC_API_KEY: z.string().optional(),
+  AI_MODEL: z.string().max(80).optional(),
+  AI_DAILY_LIMIT: z.coerce.number().int().min(0).max(10000).default(100),
 });
 
 export type Env = z.infer<typeof envSchema>;
