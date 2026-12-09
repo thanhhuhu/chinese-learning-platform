@@ -14,14 +14,24 @@ import { flashcardsRouter } from './routes/flashcards';
 import { reviewsRouter } from './routes/reviews';
 import { listeningRouter, practiceRouter, writingRouter } from './routes/skills';
 import { exercisesRouter, grammarRouter, pathsRouter, readingRouter } from './routes/content';
+import { aiRouter } from './routes/ai';
+import { analyticsRouter, gamificationRouter, plannerRouter, textRouter } from './routes/assist';
+import type { AiService } from './lib/ai';
 
-export function createApp(env: Pick<Env, 'CORS_ORIGIN' | 'NODE_ENV'>, supabase: SupabaseFactory) {
+export function createApp(
+  env: Pick<Env, 'CORS_ORIGIN' | 'NODE_ENV'> & Partial<Pick<Env, 'AI_DAILY_LIMIT'>>,
+  supabase: SupabaseFactory,
+  ai: AiService | null = null,
+) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
   app.use(helmet());
   app.use(cors({ origin: env.CORS_ORIGIN.split(',').map((s) => s.trim()), credentials: false }));
-  app.use(express.json({ limit: '2mb' }));
+  // Photos for OCR are larger than any other request body.
+  const bigJson = express.json({ limit: '8mb' });
+  const json = express.json({ limit: '2mb' });
+  app.use((req, res, next) => (req.path === '/api/v1/ai/ocr' ? bigJson : json)(req, res, next));
   if (env.NODE_ENV !== 'test') {
     app.use(rateLimit({ windowMs: 60_000, limit: 300, standardHeaders: 'draft-8', legacyHeaders: false }));
   }
@@ -48,6 +58,11 @@ export function createApp(env: Pick<Env, 'CORS_ORIGIN' | 'NODE_ENV'>, supabase: 
   v1.use('/grammar', auth, grammarRouter());
   v1.use('/exercises', auth, exercisesRouter());
   v1.use('/paths', auth, pathsRouter());
+  v1.use('/ai', auth, aiRouter(ai, env.AI_DAILY_LIMIT ?? 100));
+  v1.use('/gamification', auth, gamificationRouter());
+  v1.use('/planner', auth, plannerRouter());
+  v1.use('/analytics', auth, analyticsRouter());
+  v1.use('/text', auth, textRouter());
 
   app.use('/api/v1', v1);
   app.use(notFoundHandler);

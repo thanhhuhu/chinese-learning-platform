@@ -9,6 +9,7 @@ import { Sidebar, Brand, NavList } from './Sidebar';
 import { TopBar } from './TopBar';
 import { GlobalSearch } from './GlobalSearch';
 import { MOBILE_TABS, NAV_ITEMS } from './nav';
+import { ReminderWatcher } from '@/features/planner/ReminderWatcher';
 
 function MobileTabBar() {
   const { t } = useTranslation();
@@ -61,6 +62,7 @@ export function AppShell() {
       </div>
       <MobileTabBar />
       <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
+      <ReminderWatcher />
     </div>
   );
 }

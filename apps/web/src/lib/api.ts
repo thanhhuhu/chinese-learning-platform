@@ -16,7 +16,7 @@ export class ApiRequestError extends Error {
 
 type Query = Record<string, string | number | boolean | undefined | null>;
 
-function buildUrl(path: string, query?: Query) {
+export function buildUrl(path: string, query?: Query) {
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(query ?? {})) {
     if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
@@ -25,7 +25,7 @@ function buildUrl(path: string, query?: Query) {
   return `${BASE}${path}${s ? `?${s}` : ''}`;
 }
 
-async function authHeader(): Promise<Record<string, string>> {
+export async function authHeader(): Promise<Record<string, string>> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   return token ? { Authorization: `Bearer ${token}` } : {};

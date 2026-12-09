@@ -1,3 +1,5 @@
+import assistVi from './assist/vi';
+
 const vi = {
   appName: 'Học tiếng Trung',
   nav: {
@@ -14,6 +16,9 @@ const vi = {
     paths: 'Lộ trình',
     statistics: 'Thống kê',
     planner: 'Kế hoạch',
+    tutor: 'Trợ lý AI',
+    textImport: 'Nhập văn bản',
+    achievements: 'Thành tích',
     settings: 'Cài đặt',
     collapse: 'Thu gọn thanh bên',
     expand: 'Mở rộng thanh bên',
@@ -791,6 +796,7 @@ const vi = {
     noReading: 'Chưa có bài đọc cho cấp này.',
   },
   audio: { play: 'Phát âm', slow: 'Phát chậm', unsupported: 'Trình duyệt không hỗ trợ đọc tiếng Trung' },
+  ...assistVi,
 };
 
 export default vi;

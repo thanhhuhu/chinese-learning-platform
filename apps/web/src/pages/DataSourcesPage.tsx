@@ -12,6 +12,9 @@ const SOURCES = [
   { name: 'TOCFL word list (SC-TOP, via ivankra/tocfl)', use: 'TOCFL levels (optional import, only when you enable it)', license: 'Published by SC-TOP; license not stated', url: 'https://github.com/ivankra/tocfl' },
   { name: 'pinyin-pro', use: 'Pinyin for reading texts', license: 'MIT', url: 'https://github.com/zh-lx/pinyin-pro' },
   { name: 'opencc-js', use: 'Simplified to Traditional conversion for reading texts', license: 'MIT (OpenCC data: Apache-2.0)', url: 'https://github.com/nk2028/opencc-js' },
+  { name: 'Tesseract.js + tessdata_fast (chi_sim, chi_tra)', use: 'Reading Chinese text from photos in the browser', license: 'Apache-2.0', url: 'https://github.com/naptha/tesseract.js' },
+  { name: 'pdf.js', use: 'Extracting text from PDF files in the browser', license: 'Apache-2.0', url: 'https://github.com/mozilla/pdf.js' },
+  { name: 'Claude (Anthropic API)', use: 'AI tutor, AI photo reading and word suggestions; output is labelled "AI, unverified" and never stored as dictionary data', license: 'Anthropic terms of service', url: 'https://www.anthropic.com/legal' },
   { name: 'Noto Sans SC / TC', use: 'Chinese fonts', license: 'SIL Open Font License 1.1', url: 'https://fonts.google.com/noto' },
 ];
 

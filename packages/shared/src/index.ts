@@ -4,3 +4,4 @@ export * from './types';
 export * from './srs';
 export * from './skills';
 export * from './content';
+export * from './assist';

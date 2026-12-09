@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { BarChart3, CalendarClock, Clock, Flame, Repeat, Target } from 'lucide-react';
+import { BarChart3, CalendarClock, Clock, Flame, Lightbulb, Repeat, Target } from 'lucide-react';
 import type { ReviewRating, ReviewStats } from '@clp/shared';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -171,7 +171,13 @@ export function StatisticsPage() {
         title={t('stats.title')}
         description={t('stats.subtitle')}
         actions={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" asChild>
+              <Link to="/statistics/insights">
+                <Lightbulb />
+                {t('analytics.open')}
+              </Link>
+            </Button>
             <NativeSelect aria-label={t('stats.deck')} value={deckId} onChange={(e) => setDeckId(e.target.value)} className="w-auto">
               <option value="">{t('review.allDecks')}</option>
               {decks.data?.map((d) => (
