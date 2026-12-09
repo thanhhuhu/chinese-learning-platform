@@ -8,5 +8,6 @@ dist
 coverage
 scripts/import/data/
 supabase/.temp
+.vercel
 scripts/import/.cache/
 scripts/import/.shots/
