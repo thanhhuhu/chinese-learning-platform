@@ -180,3 +180,73 @@ export const reviewStatsQuerySchema = z.object({
   days: z.coerce.number().int().min(7).max(365).default(30),
   deckId: z.uuid().optional(),
 });
+
+// ---------------------------------------------------------------------------
+// Skills: writing, tones, pronunciation, listening (Phase 3)
+// ---------------------------------------------------------------------------
+export const writingModeSchema = z.enum(['trace', 'guided', 'memory', 'dictation']);
+export const practiceKindSchema = z.enum(['tone', 'dictation', 'pronunciation', 'listening']);
+const singleHanzi = z.string().refine((s) => [...s].length === 1 && /\p{Script=Han}/u.test(s), 'One Chinese character');
+
+export const writingAttemptSchema = z.object({
+  char: singleHanzi,
+  mode: writingModeSchema,
+  vocabularyId: z.uuid().nullable().optional(),
+  /** Misses on each stroke, in stroke order, as reported by the quiz. */
+  mistakesPerStroke: z.array(z.number().int().min(0).max(99)).min(1).max(64),
+  durationMs: z.number().int().min(0).transform((v) => Math.min(v, 600_000)).default(0),
+});
+export type WritingAttemptInput = z.infer<typeof writingAttemptSchema>;
+
+export const writingHistoryQuerySchema = z.object({
+  char: singleHanzi.optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(25),
+});
+
+export const practiceSourceQuerySchema = z.object({
+  source: z.enum(['vocabulary', 'collection', 'weak']).default('vocabulary'),
+  collectionId: z.uuid().optional(),
+  status: learningStatusSchema.optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+});
+export type PracticeSourceQuery = z.infer<typeof practiceSourceQuerySchema>;
+
+export const practiceAttemptSchema = z.object({
+  kind: practiceKindSchema,
+  /** What was practised: the word or sentence. */
+  item: z.string().trim().min(1).max(500),
+  vocabularyId: z.uuid().nullable().optional(),
+  materialId: z.uuid().nullable().optional(),
+  correct: z.boolean().nullable().optional(),
+  score: z.number().int().min(0).max(100).nullable().optional(),
+  /** The expected answer: tone digits for the tone drill ("3 3"), the text for dictation. */
+  expected: z.string().max(500).nullable().optional(),
+  answer: z.string().max(500).nullable().optional(),
+  durationMs: z.number().int().min(0).transform((v) => Math.min(v, 600_000)).default(0),
+});
+export type PracticeAttemptInput = z.infer<typeof practiceAttemptSchema>;
+
+export const practiceStatsQuerySchema = z.object({
+  days: z.coerce.number().int().min(7).max(365).default(30),
+});
+
+export const listeningLineSchema = z.object({
+  speaker: z.string().trim().max(20).nullable().optional(),
+  simplified: z.string().trim().min(1).max(500),
+  traditional: z.string().trim().max(500).nullable().optional(),
+  pinyin: z.string().trim().max(1000).nullable().optional(),
+  vi: z.string().trim().max(1000).nullable().optional(),
+  en: z.string().trim().max(1000).nullable().optional(),
+});
+
+export const listeningMaterialInputSchema = z.object({
+  title: z.string().trim().min(1).max(120),
+  description: z.string().trim().max(1000).nullable().optional(),
+  hskLevel: z.number().int().min(1).max(9).nullable().optional(),
+  lines: z.array(listeningLineSchema).min(1).max(200),
+  /** Path in the user-media bucket ("<user id>/..."), for the user's own recording of the whole text. */
+  audioPath: z.string().max(300).nullable().optional(),
+});
+export type ListeningMaterialInput = z.infer<typeof listeningMaterialInputSchema>;
+export const listeningMaterialUpdateSchema = listeningMaterialInputSchema.partial();

@@ -26,6 +26,15 @@ const DecksPage = named(() => import('@/features/flashcards/DecksPage'), 'DecksP
 const DeckDetailPage = named(() => import('@/features/flashcards/DeckDetailPage'), 'DeckDetailPage');
 const ReviewPage = named(() => import('@/features/flashcards/ReviewPage'), 'ReviewPage');
 const StatisticsPage = named(() => import('@/features/statistics/StatisticsPage'), 'StatisticsPage');
+const WritingPage = named(() => import('@/features/writing/WritingPage'), 'WritingPage');
+const WritingSessionPage = named(() => import('@/features/writing/WritingSessionPage'), 'WritingSessionPage');
+const CharacterPage = named(() => import('@/features/writing/CharacterPage'), 'CharacterPage');
+const ListeningPage = named(() => import('@/features/listening/ListeningPage'), 'ListeningPage');
+const LessonPage = named(() => import('@/features/listening/LessonPage'), 'LessonPage');
+const LessonEditorPage = named(() => import('@/features/listening/LessonEditorPage'), 'LessonEditorPage');
+const TonesPage = named(() => import('@/features/listening/TonesPage'), 'TonesPage');
+const DictationPage = named(() => import('@/features/listening/DictationPage'), 'DictationPage');
+const PronunciationPage = named(() => import('@/features/listening/PronunciationPage'), 'PronunciationPage');
 
 const page = (el: React.ReactNode) => <Suspense fallback={<Skeleton className="h-64" />}>{el}</Suspense>;
 import { NotFoundPage } from '@/pages/NotFoundPage';
@@ -65,6 +74,16 @@ const router = createBrowserRouter([
           { path: 'flashcards/decks/:id', element: page(<DeckDetailPage />) },
           { path: 'flashcards/review', element: page(<ReviewPage />) },
           { path: 'statistics', element: page(<StatisticsPage />) },
+          { path: 'writing', element: page(<WritingPage />) },
+          { path: 'writing/session', element: page(<WritingSessionPage />) },
+          { path: 'writing/:char', element: page(<CharacterPage />) },
+          { path: 'listening', element: page(<ListeningPage />) },
+          { path: 'listening/new', element: page(<LessonEditorPage />) },
+          { path: 'listening/tones', element: page(<TonesPage />) },
+          { path: 'listening/dictation', element: page(<DictationPage />) },
+          { path: 'listening/pronunciation', element: page(<PronunciationPage />) },
+          { path: 'listening/:id', element: page(<LessonPage />) },
+          { path: 'listening/:id/edit', element: page(<LessonEditorPage />) },
           { path: 'settings', element: page(<SettingsPage />) },
           { path: 'about/data-sources', element: page(<DataSourcesPage />) },
           ...later,
