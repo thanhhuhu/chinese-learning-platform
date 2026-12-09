@@ -47,3 +47,18 @@ Errors have the shape `{ "error": { "code": "...", "message": "...", "details": 
 | POST | `/reviews/session` | yes | `{ startedAt, durationSeconds, itemsDone }` records study time |
 | GET | `/reviews/history` | yes | `deckId?`, `cardId?`, `page`, `pageSize` |
 | GET | `/reviews/stats` | yes | `days` (7 to 365), `deckId?` |
+
+## Skills (Phase 3)
+
+| Method | Path | Auth | Notes |
+| --- | --- | --- | --- |
+| GET | `/writing/items` | yes | `source=vocabulary\|collection\|weak`, `collectionId`, `status`, `limit`, `script=simplified\|traditional`. Unique characters with the word they come from and the user's progress |
+| POST | `/writing/attempts` | yes | `{ char, mode: trace\|guided\|memory\|dictation, vocabularyId?, mistakesPerStroke[], durationMs }`. The server computes the score. Returns `{ attempt, progress }` |
+| GET | `/writing/attempts` | yes | `char?`, `page`, `pageSize` |
+| GET | `/writing/overview` | yes | Totals, weak characters (recent average under 70), recently practised |
+| GET | `/practice/words` | yes | `source=vocabulary\|collection`, `collectionId`, `status`, `limit`. Random words with Pinyin and first meanings |
+| POST | `/practice/attempts` | yes | `{ kind: tone\|dictation\|pronunciation\|listening, item, vocabularyId?, materialId?, correct?, score?, expected?, answer?, durationMs }` |
+| GET | `/practice/stats` | yes | `days` (7 to 365). Per kind, per day, and tone confusions |
+| GET | `/listening/materials` | yes | Built-in lessons and the user's own, with the best score |
+| GET | `/listening/materials/:id` | yes | Lesson with lines `{ speaker, simplified, traditional, pinyin, vi, en }` |
+| POST/PATCH/DELETE | `/listening/materials`, `/listening/materials/:id` | yes | The user's own lessons only. `audioPath` must be in the user's folder of the `user-media` bucket |

@@ -26,7 +26,17 @@ The full plan (requirements, architecture, schema, design system, roadmap) lives
 - Review history and a statistics page: reviews per day by answer, retention, streak, cards by state, 14-day forecast, most-forgotten cards. The dashboard shows cards due today.
 - A word's status (new, learning, review, mastered) now follows its cards; "mastered" means every card is in review with an interval of 21 days or more.
 
-Sections from later phases (writing, listening, …) show a "coming soon" page.
+**Phase 3 (skills)**:
+
+- Writing practice with stroke order (Hanzi Writer quizzes) on a 米字格 grid, by mouse, finger or pen. Four modes: trace (outline shown), guided (hint after one miss), from memory (hint after three misses) and dictation (hear the word and see its meaning, write the hidden character). Characters come from the vocabulary, a collection, the learner's weak characters, or typed in.
+- Every written character is scored 0 to 100 from the misses on each stroke (right first time 1, one miss 0.5, two or more or a hint 0). The API recomputes the score it stores. 80 or more counts as passed; characters whose last five attempts average under 70 are listed as needing practice. Each character has a page with its stroke animation and history.
+- Listening lessons with transcripts: play line by line or the whole text at 0.6x / 0.8x / 1x, transcript hidden / characters / + Pinyin / + meaning, line-by-line dictation scored by character edit distance, and shadowing. Six short beginner dialogues written for the app ship as built-in lessons; learners add their own lessons by pasting text (split into sentences), with an optional uploaded recording of the whole text (private storage).
+- Tone drill: hear a syllable (ten built-in sets of four tones, such as mā má mǎ mà) or a word from the vocabulary and pick each syllable's tone; misheard tones are tracked.
+- Word dictation: hear a vocabulary word and type it in characters (Simplified or Traditional) or Pinyin (tone numbers or marks; tones are checked only when typed).
+- Pronunciation: hear the model, record yourself, play both back to back. Recordings stay in the browser. Where the browser has speech recognition, "what the browser heard" is shown with matching characters marked, labelled as a rough check. The app does not score pronunciation (see the plan's constraints).
+- Practice history is stored per attempt; writing and listening time count toward the dashboard's study time.
+
+Sections from later phases (reading, grammar, …) show a "coming soon" page.
 
 ## Repository layout
 
@@ -86,7 +96,8 @@ pnpm build
 | --- | --- | --- |
 | Dictionary entries, Pinyin, English meanings | [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) | CC BY-SA 4.0 |
 | Stroke order animation | [Hanzi Writer](https://hanziwriter.org/) (library) | MIT |
-| Stroke data | [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) via hanzi-writer-data (loaded from jsDelivr) | Arphic Public License |
+| Stroke data | [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) via hanzi-writer-data 2.0.1 (loaded from jsDelivr, then the GitHub release; set `VITE_HANZI_DATA_URL` to self-host) | Arphic Public License |
+| Built-in listening lessons | Written for this app | Same license as the app |
 | Radicals, stroke counts (planned importer) | [Unicode Unihan](https://www.unicode.org/charts/unihan.html) | Unicode License v3 |
 | Spaced repetition scheduler | [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) | MIT |
 | Fonts | Noto Sans SC / TC | SIL OFL 1.1 |
@@ -100,4 +111,4 @@ Pronunciation uses the browser's Web Speech API where a Chinese voice is install
 - Radical and stroke-count search have API endpoints, but the Unihan / Make Me a Hanzi importer that fills `radicals` and `characters` is not written yet.
 - HSK / TOCFL level tags need official word lists whose redistribution terms are still being confirmed.
 - No example-sentence dataset is imported yet (Tatoeba, CC BY 2.0 FR, is planned).
-- Handwriting and voice search are planned for Phase 3.
+- Handwriting search (draw an unknown character to find it) and voice search are not built yet: they need a recognition engine, and Hanzi Writer only checks a known target character.

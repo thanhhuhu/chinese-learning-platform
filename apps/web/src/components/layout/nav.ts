@@ -29,7 +29,7 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 /** Latest roadmap phase that has shipped; later sections show "coming soon". */
-export const SHIPPED_PHASE = 2;
+export const SHIPPED_PHASE = 3;
 
 /** Shown in the mobile bottom bar. */
 export const MOBILE_TABS = ['dashboard', 'vocabulary', 'dictionary', 'flashcards', 'settings'];

@@ -11,7 +11,7 @@ function fakeDb(results: Record<string, unknown>) {
   const calls: { table?: string; rpc?: string; args?: unknown; ops: [string, unknown[]][] }[] = [];
   const builder = (entry: (typeof calls)[number], result: unknown) => {
     const b: Record<string, unknown> = {};
-    for (const op of ['select', 'eq', 'neq', 'in', 'or', 'ilike', 'order', 'range', 'limit', 'insert', 'update', 'upsert', 'delete', 'single', 'maybeSingle']) {
+    for (const op of ['select', 'eq', 'neq', 'in', 'or', 'ilike', 'order', 'range', 'limit', 'gte', 'lt', 'insert', 'update', 'upsert', 'delete', 'single', 'maybeSingle']) {
       b[op] = (...args: unknown[]) => {
         entry.ops.push([op, args]);
         return b;
@@ -155,5 +155,42 @@ describe('API', () => {
     expect(rows.every((r) => r.state === 'new')).toBe(true);
     // The fake database returns no inserted rows, so they count as already present; the skip count is what matters here.
     expect(res.body.skippedMissingContent).toBe(1);
+  });
+
+  it('scores a writing attempt on the server from the stroke misses', async () => {
+    const row = { id: '77777777-7777-4777-8777-777777777777', hanzi: '好', mode: 'memory', vocabulary_id: null, stroke_count: 6, mistakes: 3, score: 75, duration_ms: 5000, created_at: '2026-12-09T00:00:00Z' };
+    const { app, db } = setup({ writing_practice: row, 'rpc:writing_progress': [{ hanzi: '好', attempts: 1, best_score: 75, last_score: 75, recent_average: 75, last_practiced_at: '2026-12-09T00:00:00Z' }] });
+    const res = await request(app)
+      .post('/api/v1/writing/attempts')
+      .set('Authorization', 'Bearer good')
+      .send({ char: '好', mode: 'memory', mistakesPerStroke: [3, 0, 0, 0, 0, 0], durationMs: 5000, score: 100 })
+      .expect(201);
+    const insert = db.calls.find((c) => c.table === 'writing_practice')!.ops.find(([op]) => op === 'insert')!;
+    expect(insert[1][0]).toMatchObject({ hanzi: '好', stroke_count: 6, mistakes: 3, score: 83, mistakes_per_stroke: [3, 0, 0, 0, 0, 0] });
+    expect(res.body.progress).toMatchObject({ char: '好', attempts: 1 });
+  });
+
+  it('accepts only one Chinese character per writing attempt', async () => {
+    const { app } = setup();
+    for (const char of ['好人', 'a', '']) {
+      await request(app).post('/api/v1/writing/attempts').set('Authorization', 'Bearer good').send({ char, mode: 'trace', mistakesPerStroke: [0] }).expect(400);
+    }
+  });
+
+  it('keeps lesson audio inside the user folder', async () => {
+    const { app } = setup();
+    await request(app)
+      .post('/api/v1/listening/materials')
+      .set('Authorization', 'Bearer good')
+      .send({ title: 'Bài 1', lines: [{ simplified: '你好' }], audioPath: 'someone-else/audio.mp3' })
+      .expect(400);
+  });
+
+  it('cannot edit a lesson it does not own', async () => {
+    // RLS hides other users' lessons and built-in ones from updates and deletes, so no row comes back
+    const { app, db } = setup({ listening_materials: [] });
+    await request(app).delete('/api/v1/listening/materials/88888888-8888-4888-8888-888888888888').set('Authorization', 'Bearer good').expect(404);
+    const del = db.calls.find((c) => c.table === 'listening_materials')!;
+    expect(del.ops.filter(([op]) => op === 'eq').map(([, a]) => a[0])).toEqual(['id', 'user_id']);
   });
 });

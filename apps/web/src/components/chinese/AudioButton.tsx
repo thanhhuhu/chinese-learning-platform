@@ -4,13 +4,9 @@ import { Snail, Volume2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/misc';
 import { useUi } from '@/stores/ui';
+import { pickVoice, playUrl, speak } from '@/lib/speech';
 
-function pickVoice(lang: string): SpeechSynthesisVoice | undefined {
-  const voices = window.speechSynthesis.getVoices();
-  return voices.find((v) => v.lang.replace('_', '-').toLowerCase() === lang.toLowerCase()) ?? voices.find((v) => v.lang.toLowerCase().startsWith('zh'));
-}
-
-function useChineseVoiceAvailable() {
+export function useChineseVoiceAvailable() {
   const [ok, setOk] = useState(() => typeof window !== 'undefined' && 'speechSynthesis' in window && !!pickVoice('zh-CN'));
   useEffect(() => {
     if (!('speechSynthesis' in window)) return;
@@ -30,22 +26,8 @@ export function useSpeech(text: string, audioUrl?: string | null) {
   const script = useUi((s) => s.script);
   const ttsOk = useChineseVoiceAvailable();
   const lang = script === 'traditional' ? 'zh-TW' : 'zh-CN';
-  const play = (rate = 1) => {
-    if (audioUrl) {
-      const a = new Audio(audioUrl);
-      a.playbackRate = rate;
-      void a.play();
-      return;
-    }
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang;
-    u.rate = rate;
-    const v = pickVoice(lang);
-    if (v) u.voice = v;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
-  };
-  return { play, available: !!audioUrl || ttsOk };
+  const play = (rate = 1) => (audioUrl ? playUrl(audioUrl, rate) : speak(text, { lang, rate }));
+  return { play, available: !!audioUrl || ttsOk, lang };
 }
 
 export function AudioButton({ text, audioUrl, slow = true }: { text: string; audioUrl?: string | null; slow?: boolean }) {

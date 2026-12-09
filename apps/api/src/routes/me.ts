@@ -44,6 +44,7 @@ const EXPORT_TABLES = [
   'profiles', 'user_settings', 'vocabulary', 'vocabulary_definitions', 'vocabulary_examples',
   'vocabulary_tags', 'vocabulary_tag_links', 'folders', 'vocabulary_collections', 'collection_items',
   'study_sessions', 'learning_goals', 'flashcard_decks', 'flashcards', 'review_logs',
+  'writing_practice', 'practice_attempts', 'listening_materials',
 ] as const;
 
 export function meRouter(supabase: SupabaseFactory) {
@@ -121,12 +122,15 @@ export function meRouter(supabase: SupabaseFactory) {
 
   // GET /me/export  ("download my data")
   r.get('/export', async (req, res) => {
-    const { db } = ctx(req);
+    const { db, userId } = ctx(req);
     const out: Record<string, unknown[]> = {};
     for (const table of EXPORT_TABLES) {
       const rows: unknown[] = [];
       for (let page = 0; ; page++) {
-        const batch = unwrap(await db.from(table).select('*').range(page * 1000, page * 1000 + 999)) as unknown[];
+        let query = db.from(table).select('*');
+        // Built-in listening lessons are readable by everyone but are not the user's data
+        if (table === 'listening_materials') query = query.eq('user_id', userId);
+        const batch = unwrap(await query.range(page * 1000, page * 1000 + 999)) as unknown[];
         rows.push(...batch);
         if (batch.length < 1000) break;
       }
