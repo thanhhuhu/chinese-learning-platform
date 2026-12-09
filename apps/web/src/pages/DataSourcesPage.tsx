@@ -6,8 +6,12 @@ const SOURCES = [
   { name: 'CC-CEDICT', use: 'Headwords, Pinyin, English meanings, Simplified/Traditional pairs', license: 'CC BY-SA 4.0', url: 'https://www.mdbg.net/chinese/dictionary?page=cc-cedict' },
   { name: 'Hanzi Writer', use: 'Stroke order animation (library)', license: 'MIT', url: 'https://hanziwriter.org/' },
   { name: 'ts-fsrs', use: 'Spaced repetition scheduling (FSRS algorithm)', license: 'MIT', url: 'https://github.com/open-spaced-repetition/ts-fsrs' },
-  { name: 'Make Me a Hanzi (via hanzi-writer-data)', use: 'Stroke order graphics and character decomposition', license: 'Arphic Public License; LGPL (dictionary data)', url: 'https://github.com/skishore/makemeahanzi' },
+  { name: 'Make Me a Hanzi (via hanzi-writer-data 2.0.1)', use: 'Stroke order graphics, writing quizzes and character decomposition', license: 'Arphic Public License; LGPL (dictionary data)', url: 'https://github.com/skishore/makemeahanzi' },
   { name: 'Unicode Unihan Database', use: 'Radicals and stroke counts', license: 'Unicode License v3', url: 'https://www.unicode.org/charts/unihan.html' },
+  { name: 'complete-hsk-vocabulary', use: 'HSK 2.0 and 3.0 word lists for learning paths', license: 'MIT (meanings from CC-CEDICT, CC BY-SA 4.0)', url: 'https://github.com/drkameleon/complete-hsk-vocabulary' },
+  { name: 'TOCFL word list (SC-TOP, via ivankra/tocfl)', use: 'TOCFL levels (optional import, only when you enable it)', license: 'Published by SC-TOP; license not stated', url: 'https://github.com/ivankra/tocfl' },
+  { name: 'pinyin-pro', use: 'Pinyin for reading texts', license: 'MIT', url: 'https://github.com/zh-lx/pinyin-pro' },
+  { name: 'opencc-js', use: 'Simplified to Traditional conversion for reading texts', license: 'MIT (OpenCC data: Apache-2.0)', url: 'https://github.com/nk2028/opencc-js' },
   { name: 'Noto Sans SC / TC', use: 'Chinese fonts', license: 'SIL Open Font License 1.1', url: 'https://fonts.google.com/noto' },
 ];
 

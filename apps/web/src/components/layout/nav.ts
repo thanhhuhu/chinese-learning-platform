@@ -24,12 +24,12 @@ export const NAV_ITEMS: NavItem[] = [
   { key: 'exercises', to: '/exercises', icon: Dumbbell, phase: 4 },
   { key: 'paths', to: '/paths', icon: Route, phase: 4 },
   { key: 'statistics', to: '/statistics', icon: BarChart3, phase: 2 },
-  { key: 'planner', to: '/planner', icon: CalendarDays, phase: 4 },
+  { key: 'planner', to: '/planner', icon: CalendarDays, phase: 5 },
   { key: 'settings', to: '/settings', icon: Settings, phase: 1 },
 ];
 
 /** Latest roadmap phase that has shipped; later sections show "coming soon". */
-export const SHIPPED_PHASE = 2;
+export const SHIPPED_PHASE = 4;
 
 /** Shown in the mobile bottom bar. */
 export const MOBILE_TABS = ['dashboard', 'vocabulary', 'dictionary', 'flashcards', 'settings'];

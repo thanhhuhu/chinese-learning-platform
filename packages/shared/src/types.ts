@@ -208,3 +208,107 @@ export interface ReviewStats {
 export interface ApiError {
   error: { code: string; message: string; details?: unknown };
 }
+
+// ---------------------------------------------------------------------------
+// Skills (Phase 3)
+// ---------------------------------------------------------------------------
+export type WritingMode = 'trace' | 'guided' | 'memory' | 'dictation';
+export type PracticeKind = 'tone' | 'dictation' | 'pronunciation' | 'listening';
+
+export interface WritingAttempt {
+  id: string;
+  char: string;
+  mode: WritingMode;
+  vocabularyId: string | null;
+  strokeCount: number;
+  mistakes: number;
+  score: number;
+  durationMs: number;
+  createdAt: string;
+}
+
+export interface CharacterProgress {
+  char: string;
+  attempts: number;
+  bestScore: number;
+  lastScore: number;
+  /** Average of the last five attempts. */
+  recentAverage: number;
+  lastPracticedAt: string;
+}
+
+/** A word to practise, with only the fields drills need. */
+export interface PracticeWord {
+  id: string;
+  simplified: string;
+  traditional: string;
+  pinyin: string;
+  audioPath: string | null;
+  meaningVi: string | null;
+  meaningEn: string | null;
+}
+
+/** A character to practise writing, with a word it appears in. */
+export interface WritingItem {
+  char: string;
+  word: PracticeWord | null;
+  progress: CharacterProgress | null;
+}
+
+export interface WritingOverview {
+  totals: { attempts: number; characters: number; passed: number; averageScore: number | null; minutes: number };
+  weak: CharacterProgress[];
+  recent: CharacterProgress[];
+}
+
+export interface PracticeAttempt {
+  id: string;
+  kind: PracticeKind;
+  item: string;
+  vocabularyId: string | null;
+  materialId: string | null;
+  correct: boolean | null;
+  score: number | null;
+  expected: string | null;
+  answer: string | null;
+  durationMs: number;
+  createdAt: string;
+}
+
+export interface PracticeStats {
+  days: number;
+  byKind: Record<PracticeKind, { attempts: number; correct: number; scored: number; averageScore: number | null }>;
+  perDay: { date: string; tone: number; dictation: number; pronunciation: number; listening: number }[];
+  /** Tones most often confused in the tone drill: expected tone and what was answered. */
+  toneConfusions: { expected: number; answered: number; count: number }[];
+}
+
+export interface ListeningLine {
+  speaker?: string | null;
+  simplified: string;
+  traditional?: string | null;
+  pinyin?: string | null;
+  vi?: string | null;
+  en?: string | null;
+}
+
+export interface ListeningMaterialSummary {
+  id: string;
+  slug: string | null;
+  title: string;
+  titleVi: string | null;
+  description: string | null;
+  hskLevel: number | null;
+  /** "app" lessons ship with the app; "user" lessons were added by the learner. */
+  source: 'app' | 'user';
+  lineCount: number;
+  hasAudio: boolean;
+  bestScore: number | null;
+  completedAt: string | null;
+  createdAt: string;
+}
+
+export interface ListeningMaterial extends ListeningMaterialSummary {
+  lines: ListeningLine[];
+  audioPath: string | null;
+}

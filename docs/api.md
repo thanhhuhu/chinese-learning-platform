@@ -47,3 +47,39 @@ Errors have the shape `{ "error": { "code": "...", "message": "...", "details": 
 | POST | `/reviews/session` | yes | `{ startedAt, durationSeconds, itemsDone }` records study time |
 | GET | `/reviews/history` | yes | `deckId?`, `cardId?`, `page`, `pageSize` |
 | GET | `/reviews/stats` | yes | `days` (7 to 365), `deckId?` |
+
+## Skills (Phase 3)
+
+| Method | Path | Auth | Notes |
+| --- | --- | --- | --- |
+| GET | `/writing/items` | yes | `source=vocabulary\|collection\|weak`, `collectionId`, `status`, `limit`, `script=simplified\|traditional`. Unique characters with the word they come from and the user's progress |
+| POST | `/writing/attempts` | yes | `{ char, mode: trace\|guided\|memory\|dictation, vocabularyId?, mistakesPerStroke[], durationMs }`. The server computes the score. Returns `{ attempt, progress }` |
+| GET | `/writing/attempts` | yes | `char?`, `page`, `pageSize` |
+| GET | `/writing/overview` | yes | Totals, weak characters (recent average under 70), recently practised |
+| GET | `/practice/words` | yes | `source=vocabulary\|collection`, `collectionId`, `status`, `limit`. Random words with Pinyin and first meanings |
+| POST | `/practice/attempts` | yes | `{ kind: tone\|dictation\|pronunciation\|listening, item, vocabularyId?, materialId?, correct?, score?, expected?, answer?, durationMs }` |
+| GET | `/practice/stats` | yes | `days` (7 to 365). Per kind, per day, and tone confusions |
+| GET | `/listening/materials` | yes | Built-in lessons and the user's own, with the best score |
+| GET | `/listening/materials/:id` | yes | Lesson with lines `{ speaker, simplified, traditional, pinyin, vi, en }` |
+| POST/PATCH/DELETE | `/listening/materials`, `/listening/materials/:id` | yes | The user's own lessons only. `audioPath` must be in the user's folder of the `user-media` bucket |
+
+## Content (Phase 4)
+
+| Method | Path | Auth | Notes |
+| --- | --- | --- | --- |
+| GET | `/dictionary/lookup` | no | `w` (exact word). Dictionary entries and HSK / TOCFL levels, for tap-to-define |
+| GET | `/reading/materials` | yes | Built-in texts and the user's own, with times read and best score |
+| GET | `/reading/materials/:id` | yes | Text with sentences (tokens with Traditional and Pinyin), glossary, questions without answers. The owner also gets `text` |
+| POST / PUT / DELETE | `/reading/materials`, `/reading/materials/:id` | yes | `{ title, titleVi?, description?, hskLevel?, text, translationVi? }`. The server splits sentences and words and adds Pinyin and Traditional. Own texts only |
+| POST | `/reading/materials/:id/complete` | yes | `{ answers: number[] }`. Grades the quiz, returns `{ score, results, timesRead, bestScore }` |
+| GET | `/grammar` | yes | `q`, `level`, `kind=point\|comparison`, `status=learning\|known\|bookmarked\|none` |
+| GET | `/grammar/:slug` | yes | Point with sections, examples and related points |
+| PUT | `/grammar/:slug/status` | yes | `{ status?: learning\|known\|null, bookmarked? }` |
+| GET | `/paths` | yes | Every level of HSK 2.0, HSK 3.0 and TOCFL with totals, words in the vocabulary, mastered; and the user's target |
+| GET | `/paths/:system/:level` | yes | `unit` (1-based). Units, the unit's words with the user's status, the level's grammar and texts |
+| POST | `/paths/:system/:level/add` | yes | `{ unit?, createDeck? }`. Adds the words to the vocabulary (English meanings from the list, source `dictionary`) and to a collection named after the level; optionally a deck |
+| POST | `/exercises/sessions` | yes | `{ source: vocabulary\|collection\|deck\|weak\|path\|grammar, sourceRef?, types[], count }`. Generates and stores questions; returns them without answers. 422 `not_enough_content` when nothing can be generated |
+| GET | `/exercises/sessions` | yes | `limit`. Recent sessions |
+| GET | `/exercises/sessions/:id` | yes | Questions and the answers given so far (with the revealed solution) |
+| POST | `/exercises/sessions/:id/answers` | yes | `{ position, answer, durationMs? }`. Graded on the server; returns whether it was right, the right option and the solution |
+| GET | `/exercises/overview` | yes | Sessions, questions and accuracy in the last 30 days, sessions in 7 days, by type, weak words |

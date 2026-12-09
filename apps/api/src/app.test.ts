@@ -11,7 +11,7 @@ function fakeDb(results: Record<string, unknown>) {
   const calls: { table?: string; rpc?: string; args?: unknown; ops: [string, unknown[]][] }[] = [];
   const builder = (entry: (typeof calls)[number], result: unknown) => {
     const b: Record<string, unknown> = {};
-    for (const op of ['select', 'eq', 'neq', 'in', 'or', 'ilike', 'order', 'range', 'limit', 'insert', 'update', 'upsert', 'delete', 'single', 'maybeSingle']) {
+    for (const op of ['select', 'eq', 'neq', 'in', 'or', 'ilike', 'order', 'range', 'limit', 'gte', 'gt', 'lt', 'not', 'is', 'insert', 'update', 'upsert', 'delete', 'single', 'maybeSingle']) {
       b[op] = (...args: unknown[]) => {
         entry.ops.push([op, args]);
         return b;
@@ -155,5 +155,107 @@ describe('API', () => {
     expect(rows.every((r) => r.state === 'new')).toBe(true);
     // The fake database returns no inserted rows, so they count as already present; the skip count is what matters here.
     expect(res.body.skippedMissingContent).toBe(1);
+  });
+
+  it('scores a writing attempt on the server from the stroke misses', async () => {
+    const row = { id: '77777777-7777-4777-8777-777777777777', hanzi: '好', mode: 'memory', vocabulary_id: null, stroke_count: 6, mistakes: 3, score: 75, duration_ms: 5000, created_at: '2026-12-09T00:00:00Z' };
+    const { app, db } = setup({ writing_practice: row, 'rpc:writing_progress': [{ hanzi: '好', attempts: 1, best_score: 75, last_score: 75, recent_average: 75, last_practiced_at: '2026-12-09T00:00:00Z' }] });
+    const res = await request(app)
+      .post('/api/v1/writing/attempts')
+      .set('Authorization', 'Bearer good')
+      .send({ char: '好', mode: 'memory', mistakesPerStroke: [3, 0, 0, 0, 0, 0], durationMs: 5000, score: 100 })
+      .expect(201);
+    const insert = db.calls.find((c) => c.table === 'writing_practice')!.ops.find(([op]) => op === 'insert')!;
+    expect(insert[1][0]).toMatchObject({ hanzi: '好', stroke_count: 6, mistakes: 3, score: 83, mistakes_per_stroke: [3, 0, 0, 0, 0, 0] });
+    expect(res.body.progress).toMatchObject({ char: '好', attempts: 1 });
+  });
+
+  it('accepts only one Chinese character per writing attempt', async () => {
+    const { app } = setup();
+    for (const char of ['好人', 'a', '']) {
+      await request(app).post('/api/v1/writing/attempts').set('Authorization', 'Bearer good').send({ char, mode: 'trace', mistakesPerStroke: [0] }).expect(400);
+    }
+  });
+
+  it('keeps lesson audio inside the user folder', async () => {
+    const { app } = setup();
+    await request(app)
+      .post('/api/v1/listening/materials')
+      .set('Authorization', 'Bearer good')
+      .send({ title: 'Bài 1', lines: [{ simplified: '你好' }], audioPath: 'someone-else/audio.mp3' })
+      .expect(400);
+  });
+
+  it('cannot edit a lesson it does not own', async () => {
+    // RLS hides other users' lessons and built-in ones from updates and deletes, so no row comes back
+    const { app, db } = setup({ listening_materials: [] });
+    await request(app).delete('/api/v1/listening/materials/88888888-8888-4888-8888-888888888888').set('Authorization', 'Bearer good').expect(404);
+    const del = db.calls.find((c) => c.table === 'listening_materials')!;
+    expect(del.ops.filter(([op]) => op === 'eq').map(([, a]) => a[0])).toEqual(['id', 'user_id']);
+  });
+  it('grades exercise answers on the server and never trusts the client', async () => {
+    const session = {
+      id: '77777777-7777-4777-8777-777777777777', source: 'vocabulary', source_ref: null, title: 'vocabulary', types: ['meaning'],
+      total: 2, answered: 1, correct: 1, score: null, created_at: '2026-12-09T00:00:00Z', finished_at: null,
+      questions: [
+        { position: 0, type: 'meaning', input: 'choice', prompt: { hanzi: '你好' }, options: [{ text: 'a' }, { text: 'b' }], item: '你好', vocabularyId: null, answer: { index: 0 }, reveal: { hanzi: '你好' } },
+        { position: 1, type: 'meaning', input: 'choice', prompt: { hanzi: '谢谢' }, options: [{ text: 'a' }, { text: 'b' }], item: '谢谢', vocabularyId: null, answer: { index: 1 }, reveal: { hanzi: '谢谢', meaning: 'cảm ơn' } },
+      ],
+    };
+    const { app, db } = setup({ exercise_sessions: session, exercise_answers: [] });
+    const res = await request(app)
+      .post(`/api/v1/exercises/sessions/${session.id}/answers`)
+      .set('Authorization', 'Bearer good')
+      .send({ position: 1, answer: '0', correct: true })
+      .expect(200);
+    expect(res.body).toMatchObject({ correct: false, answerIndex: 1, reveal: { meaning: 'cảm ơn' }, session: { answered: 2, correct: 1, finished: true, score: 50 } });
+    const insert = db.calls.find((c) => c.table === 'exercise_answers')!.ops.find(([op]) => op === 'insert')!;
+    expect(insert[1][0]).toMatchObject({ position: 1, correct: false });
+    const update = db.calls.filter((c) => c.table === 'exercise_sessions').flatMap((c) => c.ops).find(([op]) => op === 'update')!;
+    expect(update[1][0]).toMatchObject({ answered: 2, correct: 1, score: 50 });
+  });
+
+  it('does not reveal exercise answers when starting a session', async () => {
+    const words = ['你好', '谢谢', '老师', '学生'].map((w, i) => ({
+      id: `0000000${i}-0000-4000-8000-000000000000`, simplified: w, traditional: w, pinyin: 'x', status: 'new',
+      vocabulary_definitions: [{ lang: 'vi', text: `nghĩa ${i}`, position: 0 }], vocabulary_examples: [],
+    }));
+    const { app } = setup({ vocabulary: words, exercise_sessions: { id: 's', source: 'vocabulary', title: 'vocabulary', types: ['meaning'], total: 4, answered: 0, correct: 0, created_at: 'now' } });
+    const res = await request(app).post('/api/v1/exercises/sessions').set('Authorization', 'Bearer good').send({ source: 'vocabulary', types: ['meaning'], count: 4 }).expect(201);
+    expect(res.body.questions).toHaveLength(4);
+    expect(JSON.stringify(res.body.questions)).not.toContain('"answer"');
+  });
+
+  it('reports when there is not enough content for an exercise', async () => {
+    const { app } = setup({ vocabulary: [] });
+    const res = await request(app).post('/api/v1/exercises/sessions').set('Authorization', 'Bearer good').send({ source: 'vocabulary' }).expect(422);
+    expect(res.body.error.code).toBe('not_enough_content');
+  });
+
+  it('scores a reading quiz from the stored answers', async () => {
+    const { app, db } = setup({
+      reading_materials: { id: 'r', questions: [{ answer: 1 }, { answer: 0 }] },
+      reading_progress: [{ material_id: '66666666-6666-4666-8666-666666666666', times_read: 2, best_score: 50 }],
+    });
+    const res = await request(app)
+      .post('/api/v1/reading/materials/66666666-6666-4666-8666-666666666666/complete')
+      .set('Authorization', 'Bearer good')
+      .send({ answers: [1, 1] })
+      .expect(200);
+    expect(res.body).toMatchObject({ score: 50, results: [{ correct: true }, { correct: false, answer: 0 }] });
+    const upsert = db.calls.filter((c) => c.table === 'reading_progress').flatMap((c) => c.ops).find(([op]) => op === 'upsert')!;
+    expect(upsert[1][0]).toMatchObject({ quiz_score: 50 });
+  });
+
+  it('rejects path levels a system does not have', async () => {
+    const { app } = setup();
+    await request(app).get('/api/v1/paths/hsk2/7').set('Authorization', 'Bearer good').expect(404);
+    await request(app).post('/api/v1/paths/tocfl/8/add').set('Authorization', 'Bearer good').send({}).expect(404);
+  });
+
+  it('looks up a word for tap-to-define without signing in', async () => {
+    const { app } = setup({ dict_entries: [], exam_words: [{ system: 'hsk2', level: 1, pinyin: 'nǐ hǎo', meaning_en: 'hello' }] });
+    const res = await request(app).get('/api/v1/dictionary/lookup').query({ w: '你好' }).expect(200);
+    expect(res.body.exam).toEqual([{ system: 'hsk2', level: 1, label: 'HSK 1', pinyin: 'nǐ hǎo', meaningEn: 'hello' }]);
   });
 });

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, FilePlus2, Layers, Pause, Pencil, Play, Plus, RefreshCw, RotateCcw, Search, Trash2, Wand2 } from 'lucide-react';
+import { ArrowLeft, FilePlus2, Layers, ListChecks, Pause, Pencil, Play, Plus, RefreshCw, RotateCcw, Search, Trash2, Wand2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { CardDirection, CardQuery, Flashcard } from '@clp/shared';
 import { Button } from '@/components/ui/button';
@@ -417,6 +417,12 @@ export function DeckDetailPage() {
             </Button>
             <Button variant="outline" size="icon" aria-label={t('flashcards.deleteDeck')} onClick={() => setDialog('delete')}>
               <Trash2 />
+            </Button>
+            <Button asChild variant="outline">
+              <Link to={`/exercises?source=deck&ref=${d.id}`}>
+                <ListChecks />
+                {t('exercises.fromDeck')}
+              </Link>
             </Button>
             <Button asChild>
               <Link to={`/flashcards/review?deck=${d.id}`}>
