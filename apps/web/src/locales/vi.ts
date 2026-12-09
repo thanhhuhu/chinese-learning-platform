@@ -210,6 +210,8 @@ const vi = {
       newTag: 'Thẻ mới…',
     },
     fromDictionary: 'Điền từ từ điển',
+    searching: 'Đang tìm…',
+    filledFrom: 'Đã điền thông tin của “{{word}}”',
     created: 'Đã thêm từ',
     duplicate: 'Từ này (cùng chữ và pinyin) đã có trong sổ.',
     detail: {

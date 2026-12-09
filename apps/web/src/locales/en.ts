@@ -79,7 +79,7 @@ const en: Messages = {
       exampleChinese: 'Chinese sentence', examplePinyin: 'Pinyin', exampleVi: 'Vietnamese translation', tags: 'Tags',
       collections: 'Collections', addMeaning: 'Add meaning', addExample: 'Add example', newTag: 'New tag…',
     },
-    fromDictionary: 'Fill from dictionary', created: 'Word added',
+    fromDictionary: 'Fill from dictionary', searching: 'Searching…', filledFrom: 'Filled in “{{word}}”', created: 'Word added',
     duplicate: 'This word (same characters and pinyin) is already saved.',
     detail: { meanings: 'Meanings', examples: 'Examples', notes: 'Notes', info: 'Details', added: 'Added', openInDictionary: 'Open in dictionary' },
     selected: '{{count}} selected', deleteSelected: 'Delete selected', addToCollection: 'Add to collection',

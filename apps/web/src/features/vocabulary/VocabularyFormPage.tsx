@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -6,11 +6,12 @@ import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Plus, Search, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { learningStatusSchema, type Vocabulary } from '@clp/shared';
+import { learningStatusSchema, type DictEntry, type Vocabulary } from '@clp/shared';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldError, Input, Label, NativeSelect, Textarea } from '@/components/ui/input';
-import { Switch, Skeleton } from '@/components/ui/misc';
+import { Badge, Switch, Skeleton } from '@/components/ui/misc';
 import { ErrorState, PageHeader } from '@/components/common/states';
 import { SourceBadge } from '@/components/chinese/badges';
 import { HanziText, PinyinText } from '@/components/chinese/HanziText';
@@ -60,38 +61,121 @@ function toForm(v: Vocabulary): FormValues {
 function DictionaryFill({ onPick }: { onPick: (v: Partial<FormValues>) => void }) {
   const { t } = useTranslation();
   const [q, setQ] = useState('');
-  const dq = useDebounce(q.trim(), 250);
-  const res = useDictionarySearch(dq, 'auto', 6);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const listId = useId();
+  const dq = useDebounce(q.trim(), 200);
+  const res = useDictionarySearch(dq, 'auto', 10);
+  const items = dq && res.data ? res.data.items : [];
+  const typing = q.trim() !== dq;
+  const loading = !!q.trim() && (typing || res.isFetching) && items.length === 0;
+  const show = open && q.trim().length > 0;
+
+  useEffect(() => setActive(0), [dq]);
+
+  const pick = (e: DictEntry) => {
+    const v = entryToVocabulary(e);
+    onPick({
+      simplified: v.simplified, traditional: v.traditional, pinyin: v.pinyin, zhuyin: v.zhuyin ?? '',
+      hskLevel: v.hskLevel ?? '', tocflLevel: v.tocflLevel ?? '', dictEntryId: v.dictEntryId,
+      definitions: v.definitions.length ? v.definitions : [{ lang: 'vi', text: '', source: 'user' }],
+    });
+    setQ('');
+    setOpen(false);
+    toast.success(t('vocabulary.filledFrom', { word: e.simplified }));
+  };
+
+  const onKeyDown = (ev: React.KeyboardEvent<HTMLInputElement>) => {
+    if (ev.key === 'ArrowDown') {
+      ev.preventDefault();
+      setOpen(true);
+      if (items.length) setActive((i) => (i + 1) % items.length);
+    } else if (ev.key === 'ArrowUp') {
+      ev.preventDefault();
+      if (items.length) setActive((i) => (i - 1 + items.length) % items.length);
+    } else if (ev.key === 'Enter') {
+      // Never submit the whole form from the search box.
+      ev.preventDefault();
+      const e = items[active];
+      if (show && e) pick(e);
+    } else if (ev.key === 'Escape') {
+      if (show) {
+        ev.preventDefault();
+        setOpen(false);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (!show) return;
+    document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: 'nearest' });
+  }, [active, show, listId]);
+
   return (
-    <div className="space-y-2">
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('dictionary.placeholder')} className="pl-9" aria-label={t('vocabulary.fromDictionary')} />
-      </div>
-      {dq && res.data && (
-        <ul className="max-h-60 space-y-1 overflow-y-auto">
-          {res.data.items.map((e) => (
-            <li key={e.id}>
-              <button
-                type="button"
-                className="flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left hover:bg-muted"
-                onClick={() => {
-                  const v = entryToVocabulary(e);
-                  onPick({
-                    simplified: v.simplified, traditional: v.traditional, pinyin: v.pinyin, zhuyin: v.zhuyin ?? '',
-                    hskLevel: v.hskLevel ?? '', tocflLevel: v.tocflLevel ?? '', dictEntryId: v.dictEntryId,
-                    definitions: v.definitions.length ? v.definitions : [{ lang: 'vi', text: '', source: 'user' }],
-                  });
-                  setQ('');
-                }}
-              >
-                <HanziText simplified={e.simplified} traditional={e.traditional} className="text-lg" />
-                <PinyinText pinyin={e.pinyinNumbered} className="text-sm" />
-                <span className="truncate text-sm text-muted-foreground">{e.senses[0]?.gloss}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+    <div className="relative">
+      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+      <Input
+        value={q}
+        onChange={(e) => {
+          setQ(e.target.value);
+          setOpen(true);
+        }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+        onKeyDown={onKeyDown}
+        placeholder={t('dictionary.placeholder')}
+        className="pl-9"
+        aria-label={t('vocabulary.fromDictionary')}
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={show}
+        aria-controls={listId}
+        aria-activedescendant={show && items[active] ? `${listId}-${active}` : undefined}
+        autoComplete="off"
+        spellCheck={false}
+      />
+      {show && (
+        <div className="absolute inset-x-0 top-full z-40 mt-1 overflow-hidden rounded-lg border bg-popover shadow-lg">
+          {items.length > 0 ? (
+            <ul id={listId} role="listbox" aria-label={t('vocabulary.fromDictionary')} className="max-h-80 overflow-y-auto p-1">
+              {items.map((e, i) => {
+                const gloss = e.senses.find((s) => s.lang === 'vi')?.gloss ?? e.senses[0]?.gloss;
+                const hsk = e.levels.find((l) => l.system.startsWith('hsk'));
+                return (
+                  <li
+                    key={e.id}
+                    id={`${listId}-${i}`}
+                    role="option"
+                    aria-selected={i === active}
+                    // mousedown keeps focus in the input so blur doesn't close the list before the click lands
+                    onMouseDown={(ev) => ev.preventDefault()}
+                    onMouseEnter={() => setActive(i)}
+                    onClick={() => pick(e)}
+                    className={cn(
+                      'flex cursor-pointer items-center gap-3 rounded-md px-2 py-1.5',
+                      i === active ? 'bg-muted' : '',
+                    )}
+                  >
+                    <HanziText simplified={e.simplified} traditional={e.traditional} className="shrink-0 text-lg" />
+                    <PinyinText pinyin={e.pinyinNumbered} className="shrink-0 text-sm" />
+                    {e.zhuyin && <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">{e.zhuyin}</span>}
+                    <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{gloss}</span>
+                    {hsk && <Badge variant="outline" className="shrink-0">HSK {hsk.level}</Badge>}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : loading ? (
+            <p className="px-3 py-2 text-sm text-muted-foreground">{t('vocabulary.searching')}</p>
+          ) : res.isError ? (
+            <p className="px-3 py-2 text-sm text-destructive">{t('common.errorBody')}</p>
+          ) : (
+            <div className="space-y-1 px-3 py-2 text-sm">
+              <p>{t('dictionary.noResults', { q: dq })}</p>
+              <p className="text-muted-foreground">{t('dictionary.noDataHint')}</p>
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

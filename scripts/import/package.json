@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "cedict": "tsx --env-file-if-exists=.env src/cedict.ts",
+    "cedict:sql": "tsx src/cedict-sql.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "levels": "tsx --env-file-if-exists=.env src/levels.ts",
