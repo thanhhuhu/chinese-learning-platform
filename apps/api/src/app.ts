@@ -36,8 +36,18 @@ export function createApp(
     app.use(rateLimit({ windowMs: 60_000, limit: 300, standardHeaders: 'draft-8', legacyHeaders: false }));
   }
 
-  app.get('/health', (_req, res) => {
-    res.json({ ok: true });
+  app.get('/health', async (req, res) => {
+    if (req.query.check !== 'speed') return res.json({ ok: true });
+    // Speed check: where the API runs and how long one tiny database call takes from there.
+    // The first call also opens the connection, so the second one is the honest number.
+    const ping = async () => {
+      const t = performance.now();
+      await supabase.anon().from('radicals').select('id').limit(1);
+      return Math.round(performance.now() - t);
+    };
+    const first = await ping();
+    const second = await ping();
+    res.json({ ok: true, apiRegion: process.env.VERCEL_REGION ?? 'local', dbMsFirst: first, dbMs: second });
   });
 
   const v1 = express.Router();

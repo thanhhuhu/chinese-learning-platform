@@ -13,6 +13,11 @@ rmSync(out, { recursive: true, force: true });
 execSync('pnpm --filter @clp/web build', { stdio: 'inherit' });
 cpSync('apps/web/dist', `${out}/static`, { recursive: true });
 
+// Run the API next to the database: every request makes a few Supabase calls, so distance adds up.
+// Default sin1 (Singapore) matches a Supabase project in ap-southeast-1. Override with API_REGION
+// (a Vercel region id, e.g. iad1, hnd1) in Vercel's environment variables if the database lives elsewhere.
+const region = process.env.API_REGION || 'sin1';
+
 const fn = `${out}/functions/api.func`;
 mkdirSync(fn, { recursive: true });
 await build({
@@ -22,13 +27,14 @@ await build({
   platform: 'node',
   target: 'node22',
   format: 'esm',
+  minify: true, // smaller file, faster cold start
   // Express and friends are CommonJS and call require() for Node built-ins.
   banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" },
   logLevel: 'info',
 });
 writeFileSync(
   `${fn}/.vc-config.json`,
-  JSON.stringify({ runtime: 'nodejs22.x', handler: 'index.mjs', launcherType: 'Nodejs', shouldAddHelpers: false, maxDuration: 30 }, null, 2),
+  JSON.stringify({ runtime: 'nodejs22.x', handler: 'index.mjs', launcherType: 'Nodejs', shouldAddHelpers: false, maxDuration: 30, regions: [region] }, null, 2),
 );
 
 writeFileSync(
