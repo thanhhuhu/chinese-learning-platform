@@ -3,14 +3,19 @@ import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/AppShell';
 import { ComingSoon } from '@/components/common/states';
 import { RedirectIfSignedIn, RequireAuth } from '@/features/auth/RequireAuth';
-import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage } from '@/features/auth/pages';
-import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { lazy, Suspense } from 'react';
 import { Skeleton } from '@/components/ui/misc';
 
 // Route-level code splitting: each page loads on first visit.
 const named = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, key: K) =>
   lazy(() => load().then((m) => ({ default: m[key] })));
+// Sign-in forms (react-hook-form + zod) and the dashboard (charts, animations) also load on demand,
+// so the first file the browser downloads stays small.
+const LoginPage = named(() => import('@/features/auth/pages'), 'LoginPage');
+const RegisterPage = named(() => import('@/features/auth/pages'), 'RegisterPage');
+const ForgotPasswordPage = named(() => import('@/features/auth/pages'), 'ForgotPasswordPage');
+const ResetPasswordPage = named(() => import('@/features/auth/pages'), 'ResetPasswordPage');
+const DashboardPage = named(() => import('@/features/dashboard/DashboardPage'), 'DashboardPage');
 const DictionaryPage = named(() => import('@/features/dictionary/DictionaryPage'), 'DictionaryPage');
 const EntryPage = named(() => import('@/features/dictionary/EntryPage'), 'EntryPage');
 const VocabularyListPage = named(() => import('@/features/vocabulary/VocabularyListPage'), 'VocabularyListPage');
@@ -63,10 +68,10 @@ function Soon({ navKey }: { navKey: string }) {
 const later = NAV_ITEMS.filter((i) => i.phase > SHIPPED_PHASE).map((i) => ({ path: `${i.to.slice(1)}/*`, element: <Soon navKey={i.key} /> }));
 
 const router = createBrowserRouter([
-  { path: '/login', element: <RedirectIfSignedIn><LoginPage /></RedirectIfSignedIn> },
-  { path: '/register', element: <RedirectIfSignedIn><RegisterPage /></RedirectIfSignedIn> },
-  { path: '/forgot-password', element: <ForgotPasswordPage /> },
-  { path: '/reset-password', element: <ResetPasswordPage /> },
+  { path: '/login', element: <RedirectIfSignedIn>{page(<LoginPage />)}</RedirectIfSignedIn> },
+  { path: '/register', element: <RedirectIfSignedIn>{page(<RegisterPage />)}</RedirectIfSignedIn> },
+  { path: '/forgot-password', element: page(<ForgotPasswordPage />) },
+  { path: '/reset-password', element: page(<ResetPasswordPage />) },
   {
     element: <RequireAuth />,
     children: [
@@ -74,7 +79,7 @@ const router = createBrowserRouter([
       {
         element: <AppShell />,
         children: [
-          { index: true, element: <DashboardPage /> },
+          { index: true, element: page(<DashboardPage />) },
           { path: 'dictionary', element: page(<DictionaryPage />) },
           { path: 'dictionary/:id', element: page(<EntryPage />) },
           { path: 'vocabulary', element: page(<VocabularyListPage />) },

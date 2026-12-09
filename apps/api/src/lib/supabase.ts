@@ -27,9 +27,11 @@ export function createSupabaseFactory(env: Env): SupabaseFactory {
     },
     anon: () => anonClient,
     async verify(accessToken) {
-      const { data, error } = await anonClient.auth.getUser(accessToken);
-      if (error || !data.user) return null;
-      return { id: data.user.id, email: data.user.email };
+      // getClaims checks the token's signature locally (keys fetched once and cached), so most requests
+      // skip a round trip to Supabase Auth. Projects still on the old shared secret fall back to a server check.
+      const { data, error } = await anonClient.auth.getClaims(accessToken);
+      if (error || !data?.claims.sub) return null;
+      return { id: data.claims.sub, email: typeof data.claims.email === 'string' ? data.claims.email : undefined };
     },
     async deleteUser(userId) {
       if (!env.SUPABASE_SERVICE_ROLE_KEY) {
