@@ -6,6 +6,10 @@ name: Import dictionary
 on:
   workflow_dispatch:
     inputs:
+      cedict:
+        description: 'Import CC-CEDICT (skip if it is already loaded)'
+        type: boolean
+        default: true
       levels:
         description: 'Also import HSK word lists'
         type: boolean
@@ -33,6 +37,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Import CC-CEDICT
+        if: ${{ inputs.cedict }}
         run: pnpm --filter @clp/import cedict
       - name: Import HSK word lists
         if: ${{ inputs.levels }}

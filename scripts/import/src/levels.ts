@@ -15,6 +15,7 @@ import { pinyinSearchKey } from '@clp/shared';
 import { HSK_COMPLETE_URL, TOCFL_URL, parseHskComplete, parseTocflCsv, type ExamWordRow } from './levels-parse';
 
 const BATCH = 500;
+const LOOKUP_BATCH = 100;
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(name);
@@ -44,10 +45,16 @@ async function main() {
     const chunk = rows.slice(i, i + BATCH);
     // Link to dictionary entries with the same Simplified form and Pinyin
     const simp = [...new Set(chunk.map((r) => r.simplified))];
-    const { data: entries, error: e1 } = await db.from('dict_entries').select('id, simplified, pinyin_plain').in('simplified', simp);
-    if (e1) throw e1;
+    // Look up in small groups: a long .in() list overflows the request URL / header limit.
     const byKey = new Map<string, number>();
-    for (const e of entries ?? []) byKey.set(`${e.simplified}|${e.pinyin_plain}`, e.id as number);
+    for (let j = 0; j < simp.length; j += LOOKUP_BATCH) {
+      const { data: entries, error: e1 } = await db
+        .from('dict_entries')
+        .select('id, simplified, pinyin_plain')
+        .in('simplified', simp.slice(j, j + LOOKUP_BATCH));
+      if (e1) throw e1;
+      for (const e of entries ?? []) byKey.set(`${e.simplified}|${e.pinyin_plain}`, e.id as number);
+    }
     const withIds = chunk.map((r) => ({ ...r, entry_id: byKey.get(`${r.simplified}|${pinyinSearchKey(r.pinyin)}`) ?? null }));
     const { error: e2 } = await db.from('exam_words').upsert(withIds, { onConflict: 'system,simplified,pinyin' });
     if (e2) throw e2;
