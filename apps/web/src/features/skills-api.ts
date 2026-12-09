@@ -72,11 +72,11 @@ export function usePracticeStats(days = 30) {
   return useQuery({ queryKey: ['practice', 'stats', days], queryFn: () => api<PracticeStats>('/practice/stats', { query: { days } }) });
 }
 
-/** Records study time for the dashboard (writing or listening). */
+/** Records study time for the dashboard. */
 export function useRecordStudy() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: { kind: 'writing' | 'listening'; startedAt: string; durationSeconds: number; itemsDone: number }) =>
+    mutationFn: (body: { kind: 'writing' | 'listening' | 'reading' | 'grammar' | 'exercise'; startedAt: string; durationSeconds: number; itemsDone: number }) =>
       api('/me/study-sessions', { method: 'POST', json: body }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['dashboard'] }),
   });

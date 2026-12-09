@@ -36,7 +36,14 @@ The full plan (requirements, architecture, schema, design system, roadmap) lives
 - Pronunciation: hear the model, record yourself, play both back to back. Recordings stay in the browser. Where the browser has speech recognition, "what the browser heard" is shown with matching characters marked, labelled as a rough check. The app does not score pronunciation (see the plan's constraints).
 - Practice history is stored per attempt; writing and listening time count toward the dashboard's study time.
 
-Sections from later phases (reading, grammar, …) show a "coming soon" page.
+**Phase 4 (content)**:
+
+- Reading: graded texts with Pinyin (or Zhuyin) above each word, Simplified or Traditional, tap a word for its meaning (the text's own glossary first, then CC-CEDICT and its HSK / TOCFL levels) and save it to the vocabulary, sentence-by-sentence read-aloud, Vietnamese translation, text size, and comprehension questions graded on the server. Eight texts written for the app (HSK 1 to 4) ship built in; learners paste their own text and the API splits words, adds Pinyin and Traditional characters.
+- Grammar library: 25 points (HSK 1 to 3) and 6 comparisons of easily confused items (不 / 没, 二 / 两, 的 / 得 / 地, 会 / 能 / 可以, 还是 / 或者, 了 / 过), each with structure, explanation in Vietnamese and English, examples, wrong sentences, and exercises. Mark points as learning / known and bookmark them.
+- Exercise generator: from the vocabulary, a deck, a collection, weak words, a path unit or a grammar level. Question types: meaning, reverse (meaning → characters), Pinyin, tones, listening, typing Pinyin, fill the blank from the word's own example sentence, and word order (grammar). Every option comes from real data (other words' meanings and forms); nothing is invented. Answers are stored on the server and graded there, with instant feedback after each question.
+- Exam paths: HSK 2.0 (1–6), HSK 3.0 (1–6 and 7–9) and TOCFL (入門級 to 流利級) word lists split into units of 20 words, with progress against the learner's vocabulary, "add this unit" (as a collection, optionally with a flashcard deck), exercises and writing practice per unit, and the level's grammar and texts.
+
+Sections from later phases (planner, AI tutor, …) show a "coming soon" page.
 
 ## Repository layout
 
@@ -68,7 +75,10 @@ cp scripts/import/.env.example scripts/import/.env
 # 3. Load the dictionary (about 120k entries, a few minutes)
 pnpm --filter @clp/import cedict
 
-# 4. Run
+# 4. Exam word lists for learning paths (HSK 2.0 and 3.0; add `-- --tocfl` for TOCFL, see licenses below)
+pnpm --filter @clp/import levels
+
+# 5. Run
 pnpm dev        # web on http://localhost:5173, API on http://localhost:4000
 ```
 
@@ -97,7 +107,10 @@ pnpm build
 | Dictionary entries, Pinyin, English meanings | [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) | CC BY-SA 4.0 |
 | Stroke order animation | [Hanzi Writer](https://hanziwriter.org/) (library) | MIT |
 | Stroke data | [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) via hanzi-writer-data 2.0.1 (loaded from jsDelivr, then the GitHub release; set `VITE_HANZI_DATA_URL` to self-host) | Arphic Public License |
-| Built-in listening lessons | Written for this app | Same license as the app |
+| Built-in listening lessons, reading texts, grammar library | Written for this app | Same license as the app |
+| HSK 2.0 / 3.0 word lists | [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (meanings from CC-CEDICT) | MIT (meanings CC BY-SA 4.0) |
+| TOCFL word list (optional, `--tocfl`) | SC-TOP list via [ivankra/tocfl](https://github.com/ivankra/tocfl) | Not stated: not imported unless you opt in |
+| Pinyin and Traditional for user texts | [pinyin-pro](https://github.com/zh-lx/pinyin-pro), [opencc-js](https://github.com/nk2028/opencc-js) | MIT (OpenCC data Apache-2.0) |
 | Radicals, stroke counts (planned importer) | [Unicode Unihan](https://www.unicode.org/charts/unihan.html) | Unicode License v3 |
 | Spaced repetition scheduler | [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) | MIT |
 | Fonts | Noto Sans SC / TC | SIL OFL 1.1 |
@@ -109,6 +122,10 @@ Pronunciation uses the browser's Web Speech API where a Chinese voice is install
 ## Known gaps in Phase 1
 
 - Radical and stroke-count search have API endpoints, but the Unihan / Make Me a Hanzi importer that fills `radicals` and `characters` is not written yet.
-- HSK / TOCFL level tags need official word lists whose redistribution terms are still being confirmed.
+- The TOCFL list's redistribution terms are not stated, so it is opt-in (HSK lists are MIT).
 - No example-sentence dataset is imported yet (Tatoeba, CC BY 2.0 FR, is planned).
 - Handwriting search (draw an unknown character to find it) and voice search are not built yet: they need a recognition engine, and Hanzi Writer only checks a known target character.
+
+## Regenerating Phase 4 content
+
+The built-in grammar points and reading texts live in `scripts/import/src/content/` as TypeScript. `pnpm --filter @clp/import content` rebuilds `supabase/migrations/20261210000007_content_seed.sql` (word splitting, Pinyin and Traditional are computed; review the output before committing). Do not edit the generated migration by hand.

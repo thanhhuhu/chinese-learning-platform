@@ -6,7 +6,9 @@
   "scripts": {
     "cedict": "tsx --env-file-if-exists=.env src/cedict.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "levels": "tsx --env-file-if-exists=.env src/levels.ts",
+    "content": "tsx src/content-seed.ts"
   },
   "dependencies": {
     "@clp/shared": "workspace:*",
@@ -14,6 +16,8 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "opencc-js": "^1.4.2",
+    "pinyin-pro": "^3.29.5",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
