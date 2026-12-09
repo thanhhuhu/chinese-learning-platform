@@ -35,6 +35,15 @@ const LessonEditorPage = named(() => import('@/features/listening/LessonEditorPa
 const TonesPage = named(() => import('@/features/listening/TonesPage'), 'TonesPage');
 const DictationPage = named(() => import('@/features/listening/DictationPage'), 'DictationPage');
 const PronunciationPage = named(() => import('@/features/listening/PronunciationPage'), 'PronunciationPage');
+const ReadingPage = named(() => import('@/features/reading/ReadingPage'), 'ReadingPage');
+const ReadingTextPage = named(() => import('@/features/reading/ReadingTextPage'), 'ReadingTextPage');
+const ReadingEditorPage = named(() => import('@/features/reading/ReadingEditorPage'), 'ReadingEditorPage');
+const GrammarPage = named(() => import('@/features/grammar/GrammarPage'), 'GrammarPage');
+const GrammarPointPage = named(() => import('@/features/grammar/GrammarPointPage'), 'GrammarPointPage');
+const ExercisesPage = named(() => import('@/features/exercises/ExercisesPage'), 'ExercisesPage');
+const ExerciseSessionPage = named(() => import('@/features/exercises/ExerciseSessionPage'), 'ExerciseSessionPage');
+const PathsPage = named(() => import('@/features/paths/PathsPage'), 'PathsPage');
+const PathLevelPage = named(() => import('@/features/paths/PathLevelPage'), 'PathLevelPage');
 
 const page = (el: React.ReactNode) => <Suspense fallback={<Skeleton className="h-64" />}>{el}</Suspense>;
 import { NotFoundPage } from '@/pages/NotFoundPage';
@@ -84,6 +93,16 @@ const router = createBrowserRouter([
           { path: 'listening/pronunciation', element: page(<PronunciationPage />) },
           { path: 'listening/:id', element: page(<LessonPage />) },
           { path: 'listening/:id/edit', element: page(<LessonEditorPage />) },
+          { path: 'reading', element: page(<ReadingPage />) },
+          { path: 'reading/new', element: page(<ReadingEditorPage />) },
+          { path: 'reading/:id', element: page(<ReadingTextPage />) },
+          { path: 'reading/:id/edit', element: page(<ReadingEditorPage />) },
+          { path: 'grammar', element: page(<GrammarPage />) },
+          { path: 'grammar/:slug', element: page(<GrammarPointPage />) },
+          { path: 'exercises', element: page(<ExercisesPage />) },
+          { path: 'exercises/session/:id', element: page(<ExerciseSessionPage />) },
+          { path: 'paths', element: page(<PathsPage />) },
+          { path: 'paths/:system/:level', element: page(<PathLevelPage />) },
           { path: 'settings', element: page(<SettingsPage />) },
           { path: 'about/data-sources', element: page(<DataSourcesPage />) },
           ...later,

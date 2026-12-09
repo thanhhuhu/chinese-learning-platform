@@ -32,6 +32,12 @@ importers:
       helmet:
         specifier: ^8.3.0
         version: 8.3.0
+      opencc-js:
+        specifier: ^1.4.2
+        version: 1.4.2
+      pinyin-pro:
+        specifier: ^3.29.5
+        version: 3.29.5
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -204,6 +210,12 @@ importers:
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
+      opencc-js:
+        specifier: ^1.4.2
+        version: 1.4.2
+      pinyin-pro:
+        specifier: ^3.29.5
+        version: 3.29.5
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
@@ -2322,6 +2334,9 @@ packages:
   once@1.4.0:
     resolution: {integrity: sha512-lNaJgI+2Q5URQBkccEKHTQOPaXdUxnZZElQTZY0MFUAuaEqe1E+Nyvgdz/aIyNi6Z9MzO5dv1H8n58/GELp3+w==}
 
+  opencc-js@1.4.2:
+    resolution: {integrity: sha512-EdcspgdROiCCZDM+jZR6Pa670xW+EW2QhctPBQ8gRjg6lrx4IHEl+2s+kt5izk/TkxVRgdWuFgaGkaEdIUfdaw==}
+
   papaparse@5.7.1:
     resolution: {integrity: sha512-qOR+UDWv6D3hMxnWWOk0ZpBdCkd+kw5Yh7aXOaNSQU8A+73EA2bhW7EiUix/hY0yulUi5FRvt7PpYSI2VDvY0g==}
 
@@ -2347,6 +2362,9 @@ packages:
   picomatch@4.0.7:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
+
+  pinyin-pro@3.29.5:
+    resolution: {integrity: sha512-Fk5YoRmtdHqJWqAuzYVG/NzvzeCbaG+ZEwbY6Nbps3QAIrvQQEtcm49frcyCM8i2b5najnzPDtYqrHRYTTiuwQ==}
 
   pirates@4.0.7:
     resolution: {integrity: sha512-TfySrs/5nm8fQJDcBDuUng3VOUKsd7S+zqvbOTiGXHfxX4wK31ard+hoNuvkicM/2YFzlpDgABOevKSsB4G/FA==}
@@ -4735,6 +4753,8 @@ snapshots:
     dependencies:
       wrappy: 1.0.2
 
+  opencc-js@1.4.2: {}
+
   papaparse@5.7.1: {}
 
   parse5-parser-stream@8.1.1:
@@ -4754,6 +4774,8 @@ snapshots:
   picocolors@1.1.1: {}
 
   picomatch@4.0.7: {}
+
+  pinyin-pro@3.29.5: {}
 
   pirates@4.0.7: {}
 

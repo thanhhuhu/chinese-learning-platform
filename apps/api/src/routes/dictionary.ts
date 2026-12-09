@@ -4,6 +4,7 @@ import { dictionarySearchSchema } from '@clp/shared';
 import type { SupabaseFactory } from '../lib/supabase';
 import { notFound, unwrap } from '../lib/errors';
 import { mapDictEntry } from '../lib/mappers';
+import { lookupWord } from './content';
 import { detectMode, isCjkChar, searchKey, type SearchMode } from '../lib/detect';
 
 const ENTRY_SELECT = '*, dict_senses(*), word_levels(*)';
@@ -68,6 +69,13 @@ export function dictionaryRouter(supabase: SupabaseFactory) {
       examples: (unwrap(examples) as { example_sentences: unknown }[]).map((e) => e.example_sentences),
       otherReadings: (unwrap(variants) as Record<string, unknown>[]).map(mapDictEntry),
     });
+  });
+
+  // GET /dictionary/lookup?w=  (exact word, for tap-to-define in reading)
+  r.get('/lookup', async (req, res) => {
+    const w = z.string().trim().min(1).max(32).parse(req.query.w);
+    const { entries, exam } = await lookupWord(supabase.anon(), w);
+    res.json({ entries: entries.map(mapDictEntry), exam });
   });
 
   // GET /dictionary/characters?radical=&strokes=
