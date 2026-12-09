@@ -1,0 +1,39 @@
+name: Import dictionary
+
+# Run by hand from the Actions tab. Loads CC-CEDICT and the HSK word lists into the
+# hosted Supabase project. Needs repository secrets SUPABASE_URL and
+# SUPABASE_SERVICE_ROLE_KEY (Settings > Secrets and variables > Actions).
+on:
+  workflow_dispatch:
+    inputs:
+      levels:
+        description: 'Also import HSK word lists'
+        type: boolean
+        default: true
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - name: Check secrets
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::error::Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY as repository secrets first."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Import CC-CEDICT
+        run: pnpm --filter @clp/import cedict
+      - name: Import HSK word lists
+        if: ${{ inputs.levels }}
+        run: pnpm --filter @clp/import levels
