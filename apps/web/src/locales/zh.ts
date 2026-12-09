@@ -67,7 +67,7 @@ const zh: Messages = {
       notes: '个人笔记', examples: '例句', exampleChinese: '中文句子', examplePinyin: '拼音', exampleVi: '越南文翻译',
       tags: '标签', collections: '词集', addMeaning: '添加释义', addExample: '添加例句', newTag: '新标签…',
     },
-    fromDictionary: '从词典填写', created: '已添加生词', duplicate: '该词（相同汉字和拼音）已存在。',
+    fromDictionary: '从词典填写', searching: '正在搜索…', filledFrom: '已填入“{{word}}”', created: '已添加生词', duplicate: '该词（相同汉字和拼音）已存在。',
     detail: { meanings: '释义', examples: '例句', notes: '笔记', info: '信息', added: '添加日期', openInDictionary: '在词典中查看' },
     selected: '已选 {{count}} 个', deleteSelected: '删除所选', addToCollection: '加入词集',
   },

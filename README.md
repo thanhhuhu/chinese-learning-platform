@@ -83,6 +83,9 @@ cp scripts/import/.env.example scripts/import/.env
 
 # 3. Load the dictionary (about 120k entries, a few minutes)
 pnpm --filter @clp/import cedict
+#    No service role key or Node where the database is? Write SQL files instead and run them
+#    one by one in the Supabase SQL Editor (each file is one transaction and safe to re-run):
+#    pnpm --filter @clp/import cedict:sql -- path/to/cedict_ts.u8 [outDir] [entriesPerFile]
 
 # 4. Exam word lists for learning paths (HSK 2.0 and 3.0; add `-- --tocfl` for TOCFL, see licenses below)
 pnpm --filter @clp/import levels
