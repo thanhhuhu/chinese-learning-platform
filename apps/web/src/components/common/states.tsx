@@ -1,7 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { AlertTriangle, Construction } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/misc';
@@ -88,10 +87,10 @@ export function StatCard({ icon: Icon, label, value, hint, tone = 'primary' }: {
 export function ComingSoon({ title, phase }: { title: string; phase: number }) {
   const { t } = useTranslation();
   return (
-    <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
+    <div className="clp-fade-up">
       <PageHeader title={title} />
       <EmptyState icon={Construction} title={t('common.comingSoon')} body={t('common.comingSoonBody', { phase })} />
-    </motion.div>
+    </div>
   );
 }
 

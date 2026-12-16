@@ -168,6 +168,8 @@ export const reviewInputSchema = z.object({
   durationMs: z.number().int().min(0).transform((v) => Math.min(v, 600_000)).default(0),
   /** The card's reps when it was shown; a mismatch means it was already answered elsewhere. */
   expectedReps: z.number().int().min(0),
+  /** Random id made on the device. If the response is lost, the app queues the answer for sync under the same id. */
+  clientId: z.uuid().optional(),
 });
 export type ReviewInput = z.infer<typeof reviewInputSchema>;
 
@@ -175,6 +177,30 @@ export const reviewSessionSchema = z.object({
   startedAt: z.iso.datetime({ offset: true }),
   durationSeconds: z.number().int().min(0).max(86400),
   itemsDone: z.number().int().min(0).max(10000),
+});
+
+/** One answer given while offline, sent later by the sync queue. */
+export const offlineReviewSchema = z.object({
+  /** Random id made on the device; sending the same answer twice stores it once. */
+  clientId: z.uuid(),
+  cardId: z.uuid(),
+  rating: reviewRatingSchema,
+  durationMs: z.number().int().min(0).transform((v) => Math.min(v, 600_000)).default(0),
+  /** When the answer was given on the device. */
+  reviewedAt: z.iso.datetime({ offset: true }),
+});
+export type OfflineReview = z.input<typeof offlineReviewSchema>;
+
+export const reviewSyncSchema = z.object({
+  reviews: z.array(offlineReviewSchema).max(500).default([]),
+  /** Study sessions finished while offline. */
+  sessions: z.array(reviewSessionSchema.extend({ clientId: z.uuid() })).max(100).default([]),
+});
+export type ReviewSyncInput = z.input<typeof reviewSyncSchema>;
+
+export const offlinePackQuerySchema = z.object({
+  /** Also include review cards falling due within this many days, for longer trips without a connection. */
+  days: z.coerce.number().int().min(1).max(30).default(7),
 });
 
 export const reviewQueueQuerySchema = z.object({

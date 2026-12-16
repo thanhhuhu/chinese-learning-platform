@@ -2,9 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BarChart3, CheckCircle2, Layers, PartyPopper, RefreshCw, Undo2, X } from 'lucide-react';
+import { BarChart3, CheckCircle2, CloudOff, Layers, PartyPopper, RefreshCw, Undo2, WifiOff, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { previewReview, REVIEW_RATINGS, type Flashcard, type ReviewQueue, type ReviewRating } from '@clp/shared';
+import { previewReview, REVIEW_RATINGS, scheduleReview, type Flashcard, type ReviewQueue, type ReviewRating } from '@clp/shared';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/misc';
@@ -15,6 +15,8 @@ import { formatDuration, cn } from '@/lib/utils';
 import { useUi } from '@/stores/ui';
 import { fetchReviewQueue, submitReview, undoReview, useDeck, useRecordSession } from './api';
 import { CardBack, CardFront } from './CardFace';
+import { isNetworkError, newClientId, offlineQueue, queueReview, queueSession, rememberCard, syncNow, useOffline } from '@/features/offline/sync';
+import { takeBackFromOutbox } from '@/features/offline/store';
 
 /** Learning cards answered in this session come back once due, or up to this early when nothing else is left. */
 const LEARN_AHEAD_MS = 20 * 60_000;
@@ -56,7 +58,10 @@ export function ReviewPage() {
   const recordSession = useRecordSession();
 
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<false | 'failed' | 'noPack'>(false);
+  /** Answers are kept on the device and sent later (no connection when the session started or mid-way). */
+  const [offline, setOffline] = useState(false);
+  const pending = useOffline((s) => s.pending);
   const [meta, setMeta] = useState<Omit<ReviewQueue, 'cards'> | null>(null);
   const [queue, setQueue] = useState<Flashcard[]>([]);
   const [learning, setLearning] = useState<Flashcard[]>([]);
@@ -73,14 +78,30 @@ export function ReviewPage() {
     setLoading(true);
     setError(false);
     try {
-      const q = await fetchReviewQueue(deckId);
+      let q: ReviewQueue;
+      try {
+        // Send answers kept on the device first, so the server's queue already counts them
+        if (navigator.onLine) await syncNow();
+        if (useOffline.getState().pending > 0 && navigator.onLine) throw new TypeError('sync pending');
+        q = await fetchReviewQueue(deckId);
+        setOffline(false);
+      } catch (e) {
+        if (!isNetworkError(e)) throw e;
+        const saved = await offlineQueue(deckId);
+        if (!saved) {
+          setError('noPack');
+          return;
+        }
+        q = saved;
+        setOffline(true);
+      }
       setMeta({ limits: q.limits, desiredRetention: q.desiredRetention });
       setQueue(q.cards);
       setLearning([]);
       setRevealed(false);
       shownAt.current = Date.now();
     } catch {
-      setError(true);
+      setError('failed');
     } finally {
       setLoading(false);
     }
@@ -107,18 +128,24 @@ export function ReviewPage() {
   const saveSession = useCallback(() => {
     if (recorded.current || answeredCount.current === 0) return;
     recorded.current = true;
-    recordSession.mutate({
+    const session = {
       startedAt: startedAt.current.toISOString(),
       durationSeconds: Math.min(86400, Math.round((Date.now() - startedAt.current.getTime()) / 1000)),
       itemsDone: answeredCount.current,
-    });
-  }, [recordSession]);
+    };
+    if (offline) void queueSession(session);
+    else recordSession.mutate(session, { onError: (e) => void (isNetworkError(e) && queueSession(session)) });
+  }, [recordSession, offline]);
 
   useEffect(() => {
     if (finished) saveSession();
   }, [finished, saveSession]);
-  // Also save when leaving the page mid-session
-  useEffect(() => () => saveSession(), [saveSession]);
+  // Also save when leaving the page mid-session. The latest function is kept in a ref so the
+  // cleanup runs only on unmount (useMutation returns a new object each render, which used to
+  // record the session early, after the first answer).
+  const saveSessionRef = useRef(saveSession);
+  saveSessionRef.current = saveSession;
+  useEffect(() => () => saveSessionRef.current(), []);
 
   const preview = useMemo(
     () => (current && revealed ? previewReview(current, new Date(), { desiredRetention: meta?.desiredRetention }) : null),
@@ -129,9 +156,30 @@ export function ReviewPage() {
     async (rating: ReviewRating) => {
       if (!current || !next || busy || !revealed) return;
       setBusy(true);
+      const clientId = newClientId();
+      const durationMs = Math.min(600_000, Date.now() - shownAt.current);
+      // Offline: schedule on the device with the same FSRS code the server uses, and queue the answer
+      const answerLocally = async () => {
+        const at = new Date();
+        const fields = scheduleReview(current, rating, at, { desiredRetention: meta?.desiredRetention });
+        await queueReview({ clientId, cardId: current.id, rating, durationMs, reviewedAt: at.toISOString() });
+        return { logId: `local:${clientId}`, card: { ...current, ...fields } };
+      };
       try {
-        const res = await submitReview({ cardId: current.id, rating, durationMs: Date.now() - shownAt.current, expectedReps: current.reps });
+        let res: { logId: string; card: Flashcard };
+        if (offline) res = await answerLocally();
+        else {
+          try {
+            res = await submitReview({ cardId: current.id, rating, durationMs, expectedReps: current.reps, clientId });
+          } catch (e) {
+            if (!isNetworkError(e)) throw e;
+            // Lost connection mid-session. If the server did get the answer, the shared id stops it counting twice.
+            setOffline(true);
+            res = await answerLocally();
+          }
+        }
         const updated: Flashcard = { ...res.card, word: current.word };
+        void rememberCard(updated);
         const requeue = isShortTerm(updated) && new Date(updated.due).getTime() - Date.now() <= LEARN_AHEAD_MS;
         if (next.from === 'queue') setQueue((q) => q.filter((c) => c.id !== current.id));
         setLearning((l) => [...l.filter((c) => c.id !== current.id), ...(requeue ? [updated] : [])]);
@@ -152,7 +200,7 @@ export function ReviewPage() {
         setBusy(false);
       }
     },
-    [current, next, busy, revealed, t],
+    [current, next, busy, revealed, t, offline, meta?.desiredRetention],
   );
 
   const undo = useCallback(async () => {
@@ -160,8 +208,19 @@ export function ReviewPage() {
     if (!last || busy) return;
     setBusy(true);
     try {
-      const restored = await undoReview(last.logId);
-      const card: Flashcard = { ...restored, word: last.before.word };
+      let card: Flashcard;
+      if (last.logId.startsWith('local:')) {
+        // Not sent yet: take it back off the device's queue
+        if (!(await takeBackFromOutbox(last.logId.slice(6)))) {
+          toast.info(t('offline.undoAlreadySent'));
+          return;
+        }
+        card = last.before;
+      } else {
+        const restored = await undoReview(last.logId);
+        card = { ...restored, word: last.before.word };
+      }
+      void rememberCard(card);
       setLearning((l) => l.filter((c) => c.id !== card.id));
       if (isShortTerm(card)) setLearning((l) => [...l, { ...card, due: new Date(0).toISOString() }]);
       else setQueue((q) => [card, ...q.filter((c) => c.id !== card.id)]);
@@ -206,6 +265,22 @@ export function ReviewPage() {
   const done = answered.length;
   const title = deckId ? (deck.data?.name ?? t('review.title')) : t('review.allDecks');
 
+  if (error === 'noPack')
+    return (
+      <div className="mx-auto max-w-xl">
+        <EmptyState
+          icon={CloudOff}
+          title={t('offline.noPackTitle')}
+          body={t('offline.noPackBody')}
+          action={
+            <Button size="sm" variant="outline" onClick={() => void load()}>
+              <RefreshCw />
+              {t('common.retry')}
+            </Button>
+          }
+        />
+      </div>
+    );
   if (error) return <ErrorState onRetry={() => void load()} />;
   if (loading) return <Skeleton className="mx-auto h-96 max-w-2xl" />;
 
@@ -309,6 +384,13 @@ export function ReviewPage() {
           <Undo2 />
         </Button>
       </div>
+
+      {offline && (
+        <p role="status" className="flex items-center gap-2 rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning">
+          <WifiOff className="size-4 shrink-0" />
+          <span>{pending ? t('offline.reviewBanner', { count: pending }) : t('offline.reviewBannerEmpty')}</span>
+        </p>
+      )}
 
       <AnimatePresence mode="wait">
         <motion.div key={`${card.id}:${card.reps}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.15 }}>

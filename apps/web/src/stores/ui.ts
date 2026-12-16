@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import i18n, { type UiLanguage } from '@/lib/i18n';
+import { setI18nLanguage, type UiLanguage } from '@/lib/i18n';
 
 export type Theme = 'light' | 'dark' | 'system';
 export type Script = 'simplified' | 'traditional';
@@ -43,14 +43,14 @@ export const useUi = create<UiState>()(
         set({ theme });
       },
       setLanguage: (language) => {
-        void i18n.changeLanguage(language);
+        void setI18nLanguage(language);
         document.documentElement.lang = language;
         set({ language });
       },
       setPreferences: (p) => {
         if (p.theme) applyTheme(p.theme);
         if (p.language) {
-          void i18n.changeLanguage(p.language);
+          void setI18nLanguage(p.language);
           document.documentElement.lang = p.language;
         }
         set(p);

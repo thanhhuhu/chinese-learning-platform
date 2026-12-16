@@ -54,6 +54,14 @@ The full plan (requirements, architecture, schema, design system, roadmap) lives
 
 AI features need `ANTHROPIC_API_KEY` on the API. Without it the app works as before and the AI pages explain that the assistant is not configured.
 
+**Phase 6 (offline)**:
+
+- Installable app (PWA): manifest, icons and a service worker (vite-plugin-pwa). The app shell, fonts and stroke-order data are cached, so the app opens without a connection; pages read through the API show their last copy offline (that cache is cleared on sign-out). A banner offers to reload when a new version is ready.
+- Offline review: the device keeps a pack of cards in IndexedDB (today's queue plus cards due in the next 7 days, `GET /reviews/offline`). Without a connection the review page schedules answers on the device with the same FSRS code, and queues them with a random client id.
+- Sync without loss: queued answers and study sessions are sent to `POST /reviews/sync` when the connection returns (also on start, on focus and every minute). The server applies them in the order they were given on top of the card's current state; a client id makes a repeated send harmless (unique `(user_id, client_id)` on `review_logs` and `study_sessions`). Items leave the device only after the server confirms them. Acceptance test: `apps/api/src/offline-sync.test.ts` (three days offline, a second device, a deleted card, a repeated batch).
+- Online answers carry a client id too, so an answer whose response was lost is queued and later recognised instead of counted twice.
+- Performance: first load is about 277 KB of gzipped JavaScript instead of 389 KB (only the Vietnamese labels ship up front, `@clp/shared` is marked side-effect free so unused schemas drop out, React no longer lands in the animation chunk, and the shell uses CSS fades instead of framer-motion).
+
 ## Repository layout
 
 ```

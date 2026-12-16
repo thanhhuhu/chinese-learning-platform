@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useUi } from '@/stores/ui';
 import { Sheet } from '@/components/ui/overlay';
@@ -10,6 +9,7 @@ import { TopBar } from './TopBar';
 import { GlobalSearch } from './GlobalSearch';
 import { MOBILE_TABS, NAV_ITEMS } from './nav';
 import { ReminderWatcher } from '@/features/planner/ReminderWatcher';
+import { UpdateBanner } from '@/features/offline/OfflineUi';
 
 function MobileTabBar() {
   const { t } = useTranslation();
@@ -53,16 +53,15 @@ export function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar onOpenSearch={() => setSearchOpen(true)} />
         <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 md:px-8 md:pb-10">
-          <AnimatePresence mode="wait">
-            <motion.div key={location.pathname} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
-              <Outlet />
-            </motion.div>
-          </AnimatePresence>
+          <div key={location.pathname} className="clp-fade-in">
+            <Outlet />
+          </div>
         </main>
       </div>
       <MobileTabBar />
       <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
       <ReminderWatcher />
+      <UpdateBanner />
     </div>
   );
 }

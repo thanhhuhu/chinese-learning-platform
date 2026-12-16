@@ -14,6 +14,7 @@ import { api, downloadFromApi } from '@/lib/api';
 import { supabase } from '@/lib/supabase';
 import { LANGUAGES } from '@/lib/i18n';
 import { useProfile, useSettings, useUpdateProfile, useUpdateSettings } from './api';
+import { OfflineSettingsCard } from '@/features/offline/OfflineUi';
 
 function Row({ label, hint, htmlFor, children }: { label: string; hint?: string; htmlFor?: string; children: React.ReactNode }) {
   return (
@@ -161,6 +162,8 @@ export function SettingsPage() {
           </Row>
         </CardContent>
       </Card>
+
+      <OfflineSettingsCard />
 
       <Card>
         <CardHeader>

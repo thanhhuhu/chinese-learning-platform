@@ -127,6 +127,39 @@ do $$ begin
   assert (select count(*) from public.flashcard_decks) = 1, 'A deck not deleted by B';
 end $$;
 
+-- Offline sync: an answer sent twice with the same client id is stored once
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', true);
+do $$
+declare
+  cid uuid;
+  first jsonb;
+  again jsonb;
+  card jsonb;
+begin
+  select id into cid from public.flashcards where state = 'new' order by created_at limit 1;
+  card := jsonb_build_object(
+    'state', 'learning', 'due', now() + interval '1 minute', 'stability', 0.4, 'difficulty', 6.4,
+    'elapsed_days', 0, 'scheduled_days', 0, 'learning_steps', 0, 'reps', 1, 'lapses', 0, 'last_review', now()
+  );
+  first := public.record_review(cid, 0, 1, card, now() - interval '2 hours', 1500, '11111111-1111-4111-8111-111111111111');
+  assert (first ->> 'duplicate')::boolean = false, 'first send is stored';
+  again := public.record_review(cid, 0, 1, card, now() - interval '2 hours', 1500, '11111111-1111-4111-8111-111111111111');
+  assert (again ->> 'duplicate')::boolean = true, 'second send is recognised';
+  assert (again ->> 'logId') = (first ->> 'logId'), 'second send returns the first log';
+  assert (select count(*) from public.review_logs where client_id = '11111111-1111-4111-8111-111111111111') = 1, 'stored once';
+  assert (select reviewed_at from public.review_logs where client_id = '11111111-1111-4111-8111-111111111111') < now() - interval '1 hour',
+    'offline answer keeps the time it was given';
+  assert (select reps from public.flashcards where id = cid) = 1, 'card advanced once';
+end $$;
+
+-- Another user cannot reuse or see that client id
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b1', true);
+do $$ begin
+  assert (select count(*) from public.review_logs where client_id = '11111111-1111-4111-8111-111111111111') = 0, 'B cannot see A sync log';
+end $$;
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', true);
+
 -- Deleting a word removes its cards; deleting the deck removes the rest
 delete from public.vocabulary where simplified = '你好';
 do $$ begin
@@ -137,5 +170,6 @@ do $$ begin
   assert (select count(*) from public.flashcards) = 0, 'deck deletion cascades to cards';
 end $$;
 
-rollback;
 \echo 'Flashcard RLS tests passed'
+
+rollback;

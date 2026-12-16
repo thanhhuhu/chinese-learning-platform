@@ -115,7 +115,7 @@ export function useReviewQueue(deckId: string | undefined) {
   });
 }
 
-export function submitReview(body: { cardId: string; rating: ReviewRating; durationMs: number; expectedReps: number }) {
+export function submitReview(body: { cardId: string; rating: ReviewRating; durationMs: number; expectedReps: number; clientId?: string }) {
   return api<ReviewResult>('/reviews', { method: 'POST', json: body });
 }
 

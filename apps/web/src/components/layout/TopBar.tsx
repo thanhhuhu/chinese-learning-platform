@@ -10,6 +10,7 @@ import { useUi, type Theme } from '@/stores/ui';
 import { supabase } from '@/lib/supabase';
 import { useProfile, useUpdateSettings } from '@/features/settings/api';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { OfflineIndicator } from '@/features/offline/OfflineUi';
 
 function ThemeToggle() {
   const { t } = useTranslation();
@@ -110,6 +111,7 @@ export function TopBar({ onOpenSearch }: { onOpenSearch: () => void }) {
         <kbd className="ml-auto hidden rounded border bg-muted px-1.5 text-[11px] font-medium sm:inline">Ctrl K</kbd>
       </button>
       <div className="ml-auto flex items-center gap-1">
+        <OfflineIndicator />
         <NotificationCenter />
         <div className="hidden items-center gap-1 sm:flex">
           <ThemeToggle />

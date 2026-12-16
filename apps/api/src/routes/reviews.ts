@@ -3,21 +3,26 @@ import { z } from 'zod';
 import {
   DEFAULT_DESIRED_RETENTION,
   ratingToNumber,
+  offlinePackQuerySchema,
   reviewHistoryQuerySchema,
   reviewInputSchema,
   reviewQueueQuerySchema,
   reviewSessionSchema,
   reviewStatsQuerySchema,
+  reviewSyncSchema,
   scheduleReview,
   type Flashcard,
+  type OfflinePack,
   type ReviewQueue,
   type ReviewResult,
   type ReviewStats,
+  type ReviewSyncResult,
 } from '@clp/shared';
 import { ctx } from '../middleware/auth';
 import { notFound, unwrap } from '../lib/errors';
 import { CARD_SELECT, CARD_WORD_SELECT, mapFlashcard, mapReviewLog, mapSrsFields, srsFieldsToRow } from '../lib/mappers';
 import type { Db } from '../lib/supabase';
+import { applyOfflineReviews, type RecordReviewOutput } from '../lib/sync';
 
 type Row = Record<string, unknown>;
 
@@ -55,6 +60,36 @@ export function orderQueue(cards: Flashcard[]): Flashcard[] {
   return [...learning, ...mixed];
 }
 
+async function buildQueue(db: Db, userId: string, deckId: string | undefined): Promise<ReviewQueue> {
+  const settings = await settingsFor(db, userId);
+  const queued = unwrap(await db.rpc('review_queue', { p_deck_id: deckId ?? null })) as Row[] | null;
+  const ids = (queued ?? []).map((c) => c.id as string);
+
+  // Load the words for the cards (the RPC returns plain card rows)
+  const full = new Map<string, Row>();
+  for (let i = 0; i < ids.length; i += 100) {
+    const rows = unwrap(await db.from('flashcards').select(CARD_SELECT).in('id', ids.slice(i, i + 100))) as Row[];
+    for (const row of rows) full.set(row.id as string, row);
+  }
+  const cards = ids.map((id) => full.get(id)).filter((c): c is Row => !!c).map((c) => mapFlashcard(c));
+
+  const bounds = unwrap(await db.rpc('user_day_bounds').single()) as { day_start: string; day_end: string };
+  const today = unwrap(
+    await db.from('review_logs').select('state_before').gte('reviewed_at', bounds.day_start).lt('reviewed_at', bounds.day_end),
+  ) as { state_before: string }[];
+
+  return {
+    cards: orderQueue(cards),
+    limits: {
+      newPerDay: settings.newPerDay,
+      reviewsPerDay: settings.reviewsPerDay,
+      newDoneToday: today.filter((l) => l.state_before === 'new').length,
+      reviewsDoneToday: today.filter((l) => l.state_before === 'review').length,
+    },
+    desiredRetention: settings.desiredRetention,
+  };
+}
+
 export function reviewsRouter() {
   const r = Router();
 
@@ -62,33 +97,23 @@ export function reviewsRouter() {
   r.get('/queue', async (req, res) => {
     const { db, userId } = ctx(req);
     const { deckId } = reviewQueueQuerySchema.parse(req.query);
-    const settings = await settingsFor(db, userId);
-    const queued = unwrap(await db.rpc('review_queue', { p_deck_id: deckId ?? null })) as Row[] | null;
-    const ids = (queued ?? []).map((c) => c.id as string);
+    res.json(await buildQueue(db, userId, deckId));
+  });
 
-    // Load the words for the cards (the RPC returns plain card rows)
-    const full = new Map<string, Row>();
-    for (let i = 0; i < ids.length; i += 100) {
-      const rows = unwrap(await db.from('flashcards').select(CARD_SELECT).in('id', ids.slice(i, i + 100))) as Row[];
-      for (const row of rows) full.set(row.id as string, row);
-    }
-    const cards = ids.map((id) => full.get(id)).filter((c): c is Row => !!c).map((c) => mapFlashcard(c));
-
-    const bounds = unwrap(await db.rpc('user_day_bounds').single()) as { day_start: string; day_end: string };
-    const today = unwrap(
-      await db.from('review_logs').select('state_before').gte('reviewed_at', bounds.day_start).lt('reviewed_at', bounds.day_end),
-    ) as { state_before: string }[];
-
-    const body: ReviewQueue = {
-      cards: orderQueue(cards),
-      limits: {
-        newPerDay: settings.newPerDay,
-        reviewsPerDay: settings.reviewsPerDay,
-        newDoneToday: today.filter((l) => l.state_before === 'new').length,
-        reviewsDoneToday: today.filter((l) => l.state_before === 'review').length,
-      },
-      desiredRetention: settings.desiredRetention,
-    };
+  // Everything needed to keep reviewing offline: today's queue for all decks, plus
+  // cards already in study that fall due over the next few days.
+  r.get('/offline', async (req, res) => {
+    const { db, userId } = ctx(req);
+    const { days } = offlinePackQuerySchema.parse(req.query);
+    const now = new Date();
+    const queue = await buildQueue(db, userId, undefined);
+    const seen = new Set(queue.cards.map((c) => c.id));
+    const until = new Date(now.getTime() + days * 86_400_000).toISOString();
+    const upcoming = unwrap(
+      await db.from('flashcards').select(CARD_SELECT).eq('suspended', false).neq('state', 'new').lt('due', until).order('due').limit(1500),
+    ) as Row[];
+    const extra = upcoming.filter((r) => !seen.has(r.id as string)).map((r) => mapFlashcard(r));
+    const body: OfflinePack = { ...queue, cards: [...queue.cards, ...extra], createdAt: now.toISOString(), days };
     res.json(body);
   });
 
@@ -110,9 +135,57 @@ export function reviewsRouter() {
         p_card: srsFieldsToRow(next),
         p_reviewed_at: now.toISOString(),
         p_duration_ms: input.durationMs,
+        p_client_id: input.clientId ?? null,
       }),
     ) as { logId: string; card: Row };
     const body: ReviewResult = { logId: result.logId, card: mapFlashcard(result.card, null) };
+    res.json(body);
+  });
+
+  // Answers given offline, sent in one batch when the device is back online.
+  // Each answer is applied on top of the card's current state on the server, in the
+  // order the answers were given, so nothing is lost even if the card changed meanwhile
+  // (for example it was reviewed on another device). Sending a batch twice is harmless.
+  r.post('/sync', async (req, res) => {
+    const { db, userId } = ctx(req);
+    const input = reviewSyncSchema.parse(req.body);
+    const settings = await settingsFor(db, userId);
+    const results = await applyOfflineReviews(
+      {
+        loadCards: async (ids) => {
+          const out: Row[] = [];
+          for (let i = 0; i < ids.length; i += 100) {
+            out.push(...((unwrap(await db.from('flashcards').select('*').in('id', ids.slice(i, i + 100))) as Row[]) ?? []));
+          }
+          return out;
+        },
+        recordReview: async (args) => {
+          const { data, error } = await db.rpc('record_review', args);
+          return { data: data as RecordReviewOutput | null, error };
+        },
+      },
+      input.reviews,
+      { desiredRetention: settings.desiredRetention, now: new Date() },
+    );
+
+    if (input.sessions.length) {
+      unwrap(
+        await db.from('study_sessions').upsert(
+          input.sessions.map((x) => ({
+            user_id: userId,
+            client_id: x.clientId,
+            kind: 'review',
+            started_at: x.startedAt,
+            ended_at: new Date(new Date(x.startedAt).getTime() + x.durationSeconds * 1000).toISOString(),
+            duration_seconds: x.durationSeconds,
+            items_done: x.itemsDone,
+          })),
+          { onConflict: 'user_id,client_id', ignoreDuplicates: true },
+        ),
+      );
+    }
+
+    const body: ReviewSyncResult = { results, sessions: input.sessions.length };
     res.json(body);
   });
 

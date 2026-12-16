@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { motion } from 'framer-motion';
 import { Card } from '@/components/ui/card';
 import { supabaseConfigured } from '@/lib/supabase';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
@@ -17,7 +16,7 @@ export function AuthLayout({ title, children }: { title: string; children: React
         </div>
         <p className="max-w-xs text-sm text-muted-foreground">{t('auth.tagline')}</p>
       </div>
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-sm">
+      <div className="clp-fade-up w-full max-w-sm">
         <Card className="p-6">
           <h1 className="mb-4 text-xl font-semibold">{title}</h1>
           {!supabaseConfigured && (
@@ -27,7 +26,7 @@ export function AuthLayout({ title, children }: { title: string; children: React
           )}
           {children}
         </Card>
-      </motion.div>
+      </div>
     </div>
   );
 }
