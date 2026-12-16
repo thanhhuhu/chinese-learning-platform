@@ -44,6 +44,8 @@ writeFileSync(
       version: 3,
       routes: [
         { src: '^/assets/(.*)$', headers: { 'cache-control': 'public, max-age=31536000, immutable' }, continue: true },
+        // The service worker and its manifest must always be checked for updates.
+        { src: '^/(sw\\.js|workbox-[^/]+\\.js|manifest\\.webmanifest)$', headers: { 'cache-control': 'public, max-age=0, must-revalidate' }, continue: true },
         { src: '^/(api/.*|health)$', dest: '/api' },
         { handle: 'filesystem' },
         // Client-side routes (react-router) fall back to the SPA shell.

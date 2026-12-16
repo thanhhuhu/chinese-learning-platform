@@ -21,6 +21,7 @@
     "framer-motion": "^15.0.1",
     "hanzi-writer": "^3.7.3",
     "i18next": "^27.2.11",
+    "idb": "^8.0.4",
     "lucide-react": "^1.89.0",
     "papaparse": "^5.7.1",
     "pdfjs-dist": "^6.5.438",
@@ -45,10 +46,13 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "fake-indexeddb": "^6.2.9",
     "jsdom": "^31.0.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
     "vite": "^8.4.2",
-    "vitest": "^5.1.2"
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "workbox-window": "^7.4.1"
   }
 }

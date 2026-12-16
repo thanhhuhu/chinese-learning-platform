@@ -128,6 +128,33 @@ describe('API', () => {
     expect(res.body).toMatchObject({ logId: '55555555-5555-4555-8555-555555555555', card: { state: 'learning', reps: 1 } });
   });
 
+  it('syncs answers given offline and the sessions they belong to', async () => {
+    const card = {
+      id: '33333333-3333-4333-8333-333333333333', deck_id: '44444444-4444-4444-8444-444444444444', vocabulary_id: null, direction: 'custom',
+      front: 'a', back: 'b', state: 'new', due: '2026-12-08T00:00:00Z', stability: 0, difficulty: 0, elapsed_days: 0, scheduled_days: 0,
+      learning_steps: 0, reps: 0, lapses: 0, last_review: null, suspended: false, correct_count: 0, incorrect_count: 0, created_at: '2026-12-08T00:00:00Z',
+    };
+    const { app, db } = setup({
+      flashcards: [card],
+      user_settings: { daily_new_words: 10, daily_review_cards: 30, desired_retention: 0.9 },
+      'rpc:record_review': { logId: '55555555-5555-4555-8555-555555555555', card: { ...card, state: 'learning', reps: 1 }, duplicate: false },
+    });
+    const clientId = '77777777-7777-4777-8777-777777777777';
+    const res = await request(app)
+      .post('/api/v1/reviews/sync')
+      .set('Authorization', 'Bearer good')
+      .send({
+        reviews: [{ clientId, cardId: card.id, rating: 'good', durationMs: 4000, reviewedAt: '2026-12-10T08:00:00.000Z' }],
+        sessions: [{ clientId: '88888888-8888-4888-8888-888888888888', startedAt: '2026-12-10T07:58:00.000Z', durationSeconds: 120, itemsDone: 1 }],
+      })
+      .expect(200);
+    const call = db.calls.find((c) => c.rpc === 'record_review')!;
+    expect(call.args).toMatchObject({ p_card_id: card.id, p_expected_reps: 0, p_rating: 3, p_client_id: clientId, p_reviewed_at: '2026-12-10T08:00:00.000Z' });
+    expect(res.body.results).toMatchObject([{ clientId, status: 'applied', card: { state: 'learning', reps: 1 } }]);
+    const upsert = db.calls.filter((c) => c.table === 'study_sessions').flatMap((c) => c.ops).find(([op]) => op === 'upsert')!;
+    expect(upsert[1][1]).toMatchObject({ onConflict: 'user_id,client_id', ignoreDuplicates: true });
+  });
+
   it('rejects an unknown rating', async () => {
     const { app } = setup();
     await request(app)

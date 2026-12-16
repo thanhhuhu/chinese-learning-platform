@@ -178,6 +178,19 @@ export interface ReviewResult {
   card: Flashcard;
 }
 
+/**
+ * Outcome of one synced answer:
+ * applied   - stored and the card moved on;
+ * duplicate - already stored by an earlier send;
+ * missing   - the card was deleted meanwhile, so the answer is dropped.
+ */
+export type ReviewSyncStatus = 'applied' | 'duplicate' | 'missing';
+
+export interface ReviewSyncResult {
+  results: { clientId: string; status: ReviewSyncStatus; card: Flashcard | null }[];
+  sessions: number;
+}
+
 export interface GenerateCardsResult {
   created: number;
   /** Already in the deck. */
@@ -190,6 +203,13 @@ export interface ReviewQueue {
   cards: Flashcard[];
   limits: { newPerDay: number; reviewsPerDay: number; newDoneToday: number; reviewsDoneToday: number };
   desiredRetention: number;
+}
+
+/** Cards saved on the device so reviews keep working without a connection. */
+export interface OfflinePack extends ReviewQueue {
+  /** When the pack was made (server time). */
+  createdAt: string;
+  days: number;
 }
 
 export interface ReviewStats {

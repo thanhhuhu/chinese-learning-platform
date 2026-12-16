@@ -42,8 +42,10 @@ Errors have the shape `{ "error": { "code": "...", "message": "...", "details": 
 | GET/PATCH/DELETE | `/flashcards/cards/:id` | yes | PATCH `{ suspended?, front?, back?, reset? }` |
 | POST | `/flashcards/cards/bulk-delete` | yes | `{ ids }` |
 | GET | `/reviews/queue?deckId=` | yes | Today's cards within the daily limits in settings |
-| POST | `/reviews` | yes | `{ cardId, rating: again\|hard\|good\|easy, durationMs, expectedReps }`. FSRS runs on the server; 409 if the card was already answered |
+| POST | `/reviews` | yes | `{ cardId, rating: again\|hard\|good\|easy, durationMs, expectedReps, clientId? }`. FSRS runs on the server; 409 if the card was already answered |
 | POST | `/reviews/:logId/undo` | yes | Undo the latest answer on a card |
+| GET | `/reviews/offline?days=7` | yes | Cards to keep on the device: today's queue for all decks plus cards in study due within `days` (1 to 30) |
+| POST | `/reviews/sync` | yes | `{ reviews: [{ clientId, cardId, rating, durationMs, reviewedAt }], sessions: [{ clientId, startedAt, durationSeconds, itemsDone }] }`. Applies offline answers in time order; each result is `applied`, `duplicate` (already received) or `missing` (card deleted) |
 | POST | `/reviews/session` | yes | `{ startedAt, durationSeconds, itemsDone }` records study time |
 | GET | `/reviews/history` | yes | `deckId?`, `cardId?`, `page`, `pageSize` |
 | GET | `/reviews/stats` | yes | `days` (7 to 365), `deckId?` |
