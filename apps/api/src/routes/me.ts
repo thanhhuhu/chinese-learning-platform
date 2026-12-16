@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { userSettingsSchema, type DashboardStats, type UserSettings } from '@clp/shared';
+import { userSettingsUpdateSchema, type DashboardStats, type UserSettings } from '@clp/shared';
 import { ctx } from '../middleware/auth';
 import { HttpError, unwrap, unwrapOne } from '../lib/errors';
 import type { SupabaseFactory } from '../lib/supabase';
@@ -70,7 +70,7 @@ export function meRouter(supabase: SupabaseFactory) {
 
   r.patch('/settings', async (req, res) => {
     const { db, userId } = ctx(req);
-    const input = userSettingsSchema.partial().extend({ onboarded: z.boolean().optional() }).parse(req.body);
+    const input = userSettingsUpdateSchema.extend({ onboarded: z.boolean().optional() }).parse(req.body);
     const patch: Record<string, unknown> = {};
     for (const [k, col] of Object.entries(SETTINGS_COLUMNS)) {
       const v = (input as Record<string, unknown>)[k];

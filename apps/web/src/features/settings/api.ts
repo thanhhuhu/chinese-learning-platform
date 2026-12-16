@@ -13,6 +13,13 @@ export interface Profile {
   avatarPath: string | null;
 }
 
+/**
+ * When the settings data last copied into the UI store. Shared by every
+ * useSettings() caller, so a page that mounts later (e.g. the dashboard) does
+ * not re-apply an older server copy over a theme the user just picked.
+ */
+let appliedAt = 0;
+
 /** Loads settings and mirrors display preferences into the UI store. */
 export function useSettings() {
   const { session } = useAuth();
@@ -24,16 +31,16 @@ export function useSettings() {
     staleTime: 5 * 60_000,
   });
   useEffect(() => {
-    if (q.data) {
-      setPreferences({
-        script: q.data.script,
-        phonetic: q.data.phonetic,
-        toneColors: q.data.toneColors,
-        theme: q.data.theme,
-        language: q.data.uiLanguage,
-      });
-    }
-  }, [q.data, setPreferences]);
+    if (!q.data || q.dataUpdatedAt <= appliedAt) return;
+    appliedAt = q.dataUpdatedAt;
+    setPreferences({
+      script: q.data.script,
+      phonetic: q.data.phonetic,
+      toneColors: q.data.toneColors,
+      theme: q.data.theme,
+      language: q.data.uiLanguage,
+    });
+  }, [q.data, q.dataUpdatedAt, setPreferences]);
   return q;
 }
 
@@ -41,6 +48,12 @@ export function useUpdateSettings() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (patch: Partial<UserSettings> & { onboarded?: boolean }) => api<Settings>('/me/settings', { method: 'PATCH', json: patch }),
+    // Update the cache right away so a refetch or a page mounting mid-request
+    // sees the new values, not the ones from before the change.
+    onMutate: async (patch) => {
+      await qc.cancelQueries({ queryKey: ['settings'] });
+      qc.setQueryData<Settings>(['settings'], (old) => (old ? { ...old, ...patch, onboarded: patch.onboarded ?? old.onboarded } : old));
+    },
     onSuccess: (data) => qc.setQueryData(['settings'], data),
   });
 }

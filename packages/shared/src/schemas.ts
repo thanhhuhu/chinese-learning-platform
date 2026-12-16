@@ -111,6 +111,17 @@ export const userSettingsSchema = z.object({
   reminderTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'HH:MM').default('20:00'),
 });
 export type UserSettings = z.infer<typeof userSettingsSchema>;
+/**
+ * PATCH body for settings. Like vocabularyUpdateSchema, the defaults are
+ * stripped: zod 4's partial() still fills them in, which turned every partial
+ * update (e.g. switching UI language) into a reset of all other settings,
+ * including theme back to 'system'.
+ */
+export const userSettingsUpdateSchema = z.object(
+  Object.fromEntries(
+    Object.entries(userSettingsSchema.shape).map(([k, v]) => [k, (v instanceof z.ZodDefault ? v.unwrap() : v).optional()]),
+  ) as { [K in keyof typeof userSettingsSchema.shape]: z.ZodOptional<(typeof userSettingsSchema.shape)[K] extends z.ZodDefault<infer I> ? I : (typeof userSettingsSchema.shape)[K]> },
+);
 
 // ---------------------------------------------------------------------------
 // Flashcards (Phase 2)
