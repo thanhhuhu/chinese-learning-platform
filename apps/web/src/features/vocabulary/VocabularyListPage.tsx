@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { BookMarked, Download, FolderPlus, Plus, Search, Star, Trash2, Upload } from 'lucide-react';
+import { BookMarked, Download, FolderPlus, Plus, Printer, Search, Star, Trash2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { learningStatusSchema, type LearningStatus } from '@clp/shared';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,8 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { downloadFromApi } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { useUi } from '@/stores/ui';
+import { useSheets } from '@/features/writing/sheets/store';
+import { vocabularyToSheetWord } from '@/features/writing/sheets/words';
 import { useAddToCollection, useCollections, useDeleteVocabulary, useTags, useToggleFavorite, useVocabularyList, type VocabularyFilters } from './api';
 
 export function VocabularyListPage() {
@@ -46,6 +48,14 @@ export function VocabularyListPage() {
   const del = useDeleteVocabulary();
   const fav = useToggleFavorite();
   const addTo = useAddToCollection();
+
+  const navigate = useNavigate();
+  const addToSheet = () => {
+    const words = (list.data?.items ?? []).filter((w) => selected.has(w.id)).map(vocabularyToSheetWord);
+    const count = useSheets.getState().addWords(words);
+    const name = useSheets.getState().lists.find((l) => l.id === useSheets.getState().activeId)?.name ?? '';
+    toast.success(t('sheets.addedFromVocab', { count, name }), { action: { label: t('sheets.open'), onClick: () => navigate('/writing/sheets') } });
+  };
 
   const setParam = (k: string, v: string | undefined) => {
     const next = new URLSearchParams(params);
@@ -178,6 +188,10 @@ export function VocabularyListPage() {
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
+          <Button variant="outline" size="sm" onClick={addToSheet}>
+            <Printer />
+            {t('sheets.addToSheet')}
+          </Button>
           <Button variant="destructive" size="sm" onClick={() => setConfirmOpen(true)}>
             <Trash2 />
             {t('vocabulary.deleteSelected')}

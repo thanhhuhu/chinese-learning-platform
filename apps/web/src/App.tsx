@@ -33,6 +33,7 @@ const ReviewPage = named(() => import('@/features/flashcards/ReviewPage'), 'Revi
 const StatisticsPage = named(() => import('@/features/statistics/StatisticsPage'), 'StatisticsPage');
 const WritingPage = named(() => import('@/features/writing/WritingPage'), 'WritingPage');
 const WritingSessionPage = named(() => import('@/features/writing/WritingSessionPage'), 'WritingSessionPage');
+const PracticeSheetsPage = named(() => import('@/features/writing/sheets/PracticeSheetsPage'), 'PracticeSheetsPage');
 const CharacterPage = named(() => import('@/features/writing/CharacterPage'), 'CharacterPage');
 const ListeningPage = named(() => import('@/features/listening/ListeningPage'), 'ListeningPage');
 const LessonPage = named(() => import('@/features/listening/LessonPage'), 'LessonPage');
@@ -96,6 +97,7 @@ const router = createBrowserRouter([
           { path: 'statistics/insights', element: page(<AnalyticsPage />) },
           { path: 'writing', element: page(<WritingPage />) },
           { path: 'writing/session', element: page(<WritingSessionPage />) },
+          { path: 'writing/sheets', element: page(<PracticeSheetsPage />) },
           { path: 'writing/:char', element: page(<CharacterPage />) },
           { path: 'listening', element: page(<ListeningPage />) },
           { path: 'listening/new', element: page(<LessonEditorPage />) },

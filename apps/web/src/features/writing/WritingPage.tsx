@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, Clock, Gauge, PenLine, Search, Target } from 'lucide-react';
+import { CheckCircle2, Clock, Gauge, PenLine, Printer, Search, Target } from 'lucide-react';
 import { WRITING_PASS_SCORE, type CharacterProgress, type WritingMode } from '@clp/shared';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -162,6 +162,22 @@ export function WritingPage() {
         </Card>
 
         <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Printer className="size-4 text-primary" /> {t('sheets.cardTitle')}
+              </CardTitle>
+              <CardDescription>{t('sheets.cardBody')}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="outline">
+                <Link to="/writing/sheets">
+                  <Printer /> {t('sheets.open')}
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
           <Card>
             <CardHeader>
               <CardTitle>{t('writing.oneChar')}</CardTitle>
