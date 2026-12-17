@@ -71,3 +71,11 @@ describe('vocabulary update', () => {
     expect(vocabularyUpdateSchema.parse({ definitions: [{ lang: 'vi', text: 'học' }] })).toEqual({ definitions: [{ lang: 'vi', text: 'học', source: 'user' }] });
   });
 });
+
+import { userSettingsUpdateSchema } from './schemas';
+describe('settings update', () => {
+  it('fills in no defaults, so changing one setting keeps the theme', () => {
+    expect(userSettingsUpdateSchema.parse({ uiLanguage: 'en' })).toEqual({ uiLanguage: 'en' });
+    expect(userSettingsUpdateSchema.parse({ theme: 'dark' })).toEqual({ theme: 'dark' });
+  });
+});
