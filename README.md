@@ -54,6 +54,8 @@ The full plan (requirements, architecture, schema, design system, roadmap) lives
 
 AI features need `ANTHROPIC_API_KEY` on the API. Without it the app works as before and the AI pages explain that the assistant is not configured.
 
+**Translator** (`/translate`, in place of Statistics in the menu; statistics stay at `/statistics`, linked from Flashcards): Vietnamese ⇄ Chinese as you type, whole sentences or paragraphs, with automatic language detection, swap, Pinyin, Simplified/Traditional, copy and read aloud. It uses Claude when `ANTHROPIC_API_KEY` is set (model `TRANSLATE_MODEL`, else `AI_MODEL`; `claude-haiku-5-5` is the fastest), otherwise the Google Cloud Translation API with `GOOGLE_TRANSLATE_API_KEY`. Claude translations count against `TRANSLATE_DAILY_LIMIT` (default 2000 per learner per day), separate from the AI tutor's limit; run `supabase/migrations/20261217000011_translator.sql` so they can be recorded.
+
 **Phase 6 (offline)**:
 
 - Installable app (PWA): manifest, icons and a service worker (vite-plugin-pwa). The app shell, fonts and stroke-order data are cached, so the app opens without a connection; pages read through the API show their last copy offline (that cache is cleared on sign-out). A banner offers to reload when a new version is ready.
@@ -141,6 +143,7 @@ pnpm build
 | Browser OCR | [Tesseract.js](https://github.com/naptha/tesseract.js) with `chi_sim` / `chi_tra` from [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast) (core and language data load from jsDelivr; set `VITE_TESSERACT_CORE_PATH` / `VITE_TESSERACT_LANG_PATH` to self-host) | Apache-2.0 |
 | PDF text extraction | [pdf.js](https://github.com/mozilla/pdf.js) | Apache-2.0 |
 | AI tutor, AI OCR, word suggestions | Claude (Anthropic API), only when `ANTHROPIC_API_KEY` is set | Output labelled "AI, unverified" |
+| Translator | Claude, or Google Cloud Translation API when only `GOOGLE_TRANSLATE_API_KEY` is set; Pinyin by pinyin-pro, Traditional by opencc-js | Labelled as machine translation |
 
 No dictionary content is invented. There is no clearly licensed open Chinese-Vietnamese dictionary yet, so Vietnamese meanings come from users and are labelled by source (`dictionary`, `user`, `ai`). AI-suggested content is always marked "AI, unverified" (`AI, chưa kiểm chứng`).
 

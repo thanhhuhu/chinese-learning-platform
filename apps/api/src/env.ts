@@ -11,6 +11,11 @@ const envSchema = z.object({
   ANTHROPIC_API_KEY: z.string().optional(),
   AI_MODEL: z.string().max(80).optional(),
   AI_DAILY_LIMIT: z.coerce.number().int().min(0).max(10000).default(100),
+  // Translator page. Uses Claude when ANTHROPIC_API_KEY is set, else the Google Cloud Translation API key.
+  TRANSLATE_PROVIDER: z.enum(['auto', 'claude', 'google']).default('auto'),
+  TRANSLATE_MODEL: z.string().max(80).optional(),
+  TRANSLATE_DAILY_LIMIT: z.coerce.number().int().min(0).max(100000).default(2000),
+  GOOGLE_TRANSLATE_API_KEY: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

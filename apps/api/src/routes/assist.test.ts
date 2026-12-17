@@ -56,7 +56,7 @@ function fakeDb(respond: (call: { table?: string; rpc?: string; ops: string[] })
   const calls: { table?: string; rpc?: string; ops: string[]; args: unknown[][] }[] = [];
   const make = (entry: (typeof calls)[number]) => {
     const b: Record<string, unknown> = {};
-    for (const op of ['select', 'eq', 'in', 'order', 'limit', 'gte', 'lte', 'insert', 'update', 'upsert', 'delete', 'single', 'maybeSingle']) {
+    for (const op of ['select', 'eq', 'neq', 'in', 'order', 'limit', 'gte', 'lte', 'insert', 'update', 'upsert', 'delete', 'single', 'maybeSingle']) {
       b[op] = (...args: unknown[]) => {
         entry.ops.push(op);
         entry.args.push(args);

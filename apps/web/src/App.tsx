@@ -30,6 +30,7 @@ const DataSourcesPage = named(() => import('@/pages/DataSourcesPage'), 'DataSour
 const DecksPage = named(() => import('@/features/flashcards/DecksPage'), 'DecksPage');
 const DeckDetailPage = named(() => import('@/features/flashcards/DeckDetailPage'), 'DeckDetailPage');
 const ReviewPage = named(() => import('@/features/flashcards/ReviewPage'), 'ReviewPage');
+const TranslatorPage = named(() => import('@/features/translator/TranslatorPage'), 'TranslatorPage');
 const StatisticsPage = named(() => import('@/features/statistics/StatisticsPage'), 'StatisticsPage');
 const WritingPage = named(() => import('@/features/writing/WritingPage'), 'WritingPage');
 const WritingSessionPage = named(() => import('@/features/writing/WritingSessionPage'), 'WritingSessionPage');
@@ -93,6 +94,7 @@ const router = createBrowserRouter([
           { path: 'flashcards', element: page(<DecksPage />) },
           { path: 'flashcards/decks/:id', element: page(<DeckDetailPage />) },
           { path: 'flashcards/review', element: page(<ReviewPage />) },
+          { path: 'translate', element: page(<TranslatorPage />) },
           { path: 'statistics', element: page(<StatisticsPage />) },
           { path: 'statistics/insights', element: page(<AnalyticsPage />) },
           { path: 'writing', element: page(<WritingPage />) },

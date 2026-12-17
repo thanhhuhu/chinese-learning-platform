@@ -1,4 +1,5 @@
 import assistVi from './assist/vi';
+import translatorVi from './translator/vi';
 
 const vi = {
   appName: 'Học tiếng Trung',
@@ -15,6 +16,7 @@ const vi = {
     exercises: 'Bài tập',
     paths: 'Lộ trình',
     statistics: 'Thống kê',
+    translate: 'Dịch',
     planner: 'Kế hoạch',
     tutor: 'Trợ lý AI',
     textImport: 'Nhập văn bản',
@@ -892,6 +894,7 @@ const vi = {
   },
   audio: { play: 'Phát âm', slow: 'Phát chậm', unsupported: 'Trình duyệt không hỗ trợ đọc tiếng Trung' },
   ...assistVi,
+  ...translatorVi,
 };
 
 export default vi;

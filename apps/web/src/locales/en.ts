@@ -1,12 +1,13 @@
 import type { Messages } from './vi';
 import assistEn from './assist/en';
+import translatorEn from './translator/en';
 
 const en: Messages = {
   appName: 'Chinese Learning',
   nav: {
     dashboard: 'Dashboard', vocabulary: 'Vocabulary', collections: 'Collections', dictionary: 'Dictionary',
     flashcards: 'Flashcards', writing: 'Writing Practice', listening: 'Listening', reading: 'Reading',
-    grammar: 'Grammar', exercises: 'Exercises', paths: 'Learning Paths', statistics: 'Statistics',
+    grammar: 'Grammar', exercises: 'Exercises', paths: 'Learning Paths', statistics: 'Statistics', translate: 'Translate',
     planner: 'Study Planner', tutor: 'AI tutor', textImport: 'Import text', achievements: 'Achievements', settings: 'Settings', collapse: 'Collapse sidebar', expand: 'Expand sidebar', menu: 'Open menu',
   },
   offline: {
@@ -641,6 +642,7 @@ const en: Messages = {
   },
   audio: { play: 'Play pronunciation', slow: 'Play slowly', unsupported: 'Your browser cannot speak Chinese' },
   ...assistEn,
+  ...translatorEn,
 };
 
 export default en;

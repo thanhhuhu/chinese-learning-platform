@@ -1,12 +1,13 @@
 import type { Messages } from './vi';
 import assistZh from './assist/zh';
+import translatorZh from './translator/zh';
 
 const zh: Messages = {
   appName: '中文学习',
   nav: {
     dashboard: '总览', vocabulary: '生词本', collections: '词集', dictionary: '词典', flashcards: '闪卡',
     writing: '写字练习', listening: '听力', reading: '阅读', grammar: '语法', exercises: '练习', paths: '学习路径',
-    statistics: '统计', planner: '学习计划', tutor: 'AI 助手', textImport: '导入文本', achievements: '成就', settings: '设置', collapse: '收起侧栏', expand: '展开侧栏', menu: '打开菜单',
+    statistics: '统计', translate: '翻译', planner: '学习计划', tutor: 'AI 助手', textImport: '导入文本', achievements: '成就', settings: '设置', collapse: '收起侧栏', expand: '展开侧栏', menu: '打开菜单',
   },
   offline: {
     title: '离线学习',
@@ -617,6 +618,7 @@ const zh: Messages = {
   },
   audio: { play: '播放读音', slow: '慢速播放', unsupported: '浏览器不支持中文朗读' },
   ...assistZh,
+  ...translatorZh,
 };
 
 export default zh;
