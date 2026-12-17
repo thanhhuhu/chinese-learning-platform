@@ -17,11 +17,14 @@ import { exercisesRouter, grammarRouter, pathsRouter, readingRouter } from './ro
 import { aiRouter } from './routes/ai';
 import { analyticsRouter, gamificationRouter, plannerRouter, textRouter } from './routes/assist';
 import type { AiService } from './lib/ai';
+import { translateRouter } from './routes/translate';
+import type { Translator } from './lib/translate';
 
 export function createApp(
-  env: Pick<Env, 'CORS_ORIGIN' | 'NODE_ENV'> & Partial<Pick<Env, 'AI_DAILY_LIMIT'>>,
+  env: Pick<Env, 'CORS_ORIGIN' | 'NODE_ENV'> & Partial<Pick<Env, 'AI_DAILY_LIMIT' | 'TRANSLATE_DAILY_LIMIT'>>,
   supabase: SupabaseFactory,
   ai: AiService | null = null,
+  translator: Translator | null = null,
 ) {
   const app = express();
   app.disable('x-powered-by');
@@ -69,6 +72,7 @@ export function createApp(
   v1.use('/exercises', auth, exercisesRouter());
   v1.use('/paths', auth, pathsRouter());
   v1.use('/ai', auth, aiRouter(ai, env.AI_DAILY_LIMIT ?? 100));
+  v1.use('/translate', auth, translateRouter(translator, env.TRANSLATE_DAILY_LIMIT ?? 2000));
   v1.use('/gamification', auth, gamificationRouter());
   v1.use('/planner', auth, plannerRouter());
   v1.use('/analytics', auth, analyticsRouter());

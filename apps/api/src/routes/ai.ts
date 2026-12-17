@@ -28,7 +28,7 @@ export const mapMessage = (r: Row): AiMessage => ({ id: r.id, role: r.role, cont
 async function usedToday(db: Db): Promise<number> {
   const bounds = unwrap(await db.rpc('user_day_bounds')) as { day_start: string }[] | { day_start: string } | null;
   const start = (Array.isArray(bounds) ? bounds[0]?.day_start : bounds?.day_start) ?? new Date(Date.now() - 86_400_000).toISOString();
-  const res = await db.from('ai_usage').select('id', { count: 'exact', head: true }).gte('created_at', start);
+  const res = await db.from('ai_usage').select('id', { count: 'exact', head: true }).neq('kind', 'translate').gte('created_at', start);
   if (res.error) throw res.error;
   return res.count ?? 0;
 }

@@ -1,5 +1,5 @@
 import {
-  BarChart3, BookA, BookMarked, BookOpen, Bot, CalendarDays, Dumbbell, Headphones, Layers, LayoutDashboard,
+  BookA, BookMarked, BookOpen, Bot, CalendarDays, Dumbbell, Headphones, Languages, Layers, LayoutDashboard,
   Library, PenLine, Route, ScanText, Settings, SpellCheck, Trophy, type LucideIcon,
 } from 'lucide-react';
 
@@ -25,7 +25,8 @@ export const NAV_ITEMS: NavItem[] = [
   { key: 'exercises', to: '/exercises', icon: Dumbbell, phase: 4 },
   { key: 'paths', to: '/paths', icon: Route, phase: 4 },
   { key: 'tutor', to: '/tutor', icon: Bot, phase: 5 },
-  { key: 'statistics', to: '/statistics', icon: BarChart3, phase: 2 },
+  // Statistics moved to the Flashcards page (link there); its menu slot is the translator.
+  { key: 'translate', to: '/translate', icon: Languages, phase: 2 },
   { key: 'achievements', to: '/achievements', icon: Trophy, phase: 5 },
   { key: 'planner', to: '/planner', icon: CalendarDays, phase: 5 },
   { key: 'settings', to: '/settings', icon: Settings, phase: 1 },

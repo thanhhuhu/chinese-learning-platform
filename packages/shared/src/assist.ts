@@ -439,3 +439,52 @@ export function hanShare(text: string): number {
   if (!letters.length) return 0;
   return letters.filter(isHan).length / letters.length;
 }
+
+// ---------------------------------------------------------------- translator
+
+/** Languages of the Vietnamese ⇄ Chinese translator. */
+export const translateLangSchema = z.enum(['vi', 'zh']);
+export type TranslateLang = z.infer<typeof translateLangSchema>;
+
+/** Longest text one request translates (about a page). */
+export const TRANSLATE_MAX_CHARS = 3000;
+
+export const translateInputSchema = z.object({
+  text: z.string().trim().min(1).max(TRANSLATE_MAX_CHARS),
+  /** "auto" picks Chinese when the text is mostly Chinese characters. */
+  from: z.enum(['vi', 'zh', 'auto']).default('auto'),
+});
+export type TranslateInput = z.input<typeof translateInputSchema>;
+
+export type TranslateEngine = 'claude' | 'google';
+
+export interface TranslateStatus {
+  enabled: boolean;
+  engine: TranslateEngine | null;
+  model: string | null;
+}
+
+export interface TranslateResult {
+  text: string;
+  from: TranslateLang;
+  to: TranslateLang;
+  engine: TranslateEngine;
+  model: string | null;
+  /** When the result is Chinese: the result in Simplified and Traditional, and its Pinyin. */
+  simplified?: string;
+  traditional?: string;
+  pinyin?: string;
+  /** When the source is Chinese: its Pinyin. */
+  sourcePinyin?: string;
+}
+
+/** "zh" when at least a third of the letters are Chinese characters, else "vi". */
+export function detectTranslateLang(text: string): TranslateLang {
+  let han = 0;
+  let letters = 0;
+  for (const ch of text) {
+    if (/\p{Script=Han}/u.test(ch)) han++;
+    if (/\p{L}/u.test(ch)) letters++;
+  }
+  return letters > 0 && han / letters >= 1 / 3 ? 'zh' : 'vi';
+}
